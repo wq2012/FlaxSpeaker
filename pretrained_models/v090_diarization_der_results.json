@@ -1,0 +1,1589 @@
+{
+  "timestamp_utc": "2026-12-25T17:16:26.353128+00:00",
+  "models": {
+    "univ_full_ecapa_c1024_arcface": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 166.2,
+        "mean_abs_speaker_count_error": 0.15,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 8.49,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 8.49,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 5.71,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.71,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 21.41,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.68,
+          "speaker_confusion_percent": 11.32,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 27.17,
+          "missed_speech_percent": 19.58,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 7.56,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 166.2,
+        "mean_abs_speaker_count_error": 0.4,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 8.26,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 8.26,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 2.42,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.42,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 23.71,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.64,
+          "speaker_confusion_percent": 10.61,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 38.9,
+          "missed_speech_percent": 33.51,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.38,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 166.2,
+        "mean_abs_speaker_count_error": 0.812,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 9.15,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.15,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 5.69,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.69,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 31.58,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 11.48,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 70.91,
+          "missed_speech_percent": 67.05,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 3.47,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 166.2,
+        "mean_abs_speaker_count_error": 0.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 9.86,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.86,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 9.65,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.65,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 31.38,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.67,
+          "speaker_confusion_percent": 11.53,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 63.42,
+          "missed_speech_percent": 57.42,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 5.42,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 8.94,
+        "oracle_vad_oracle_k_der_percent": 5.87,
+        "oracle_vad_strict_der_percent": 27.02,
+        "auto_vad_auto_k_der_percent": 50.1
+      }
+    },
+    "univ_full_conformer_large_arcface": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 169.7,
+        "mean_abs_speaker_count_error": 0.5,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 15.61,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 15.61,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 7.45,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 7.45,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 27.99,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.6,
+          "speaker_confusion_percent": 17.98,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 30.17,
+          "missed_speech_percent": 19.66,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 10.48,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 169.7,
+        "mean_abs_speaker_count_error": 0.65,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 15.56,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 15.56,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 6.69,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 6.69,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 29.93,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.63,
+          "speaker_confusion_percent": 16.85,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 39.52,
+          "missed_speech_percent": 33.51,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 6.01,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 169.7,
+        "mean_abs_speaker_count_error": 0.75,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 16.15,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 16.15,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 10.24,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 10.24,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 35.43,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 15.32,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 70.13,
+          "missed_speech_percent": 67.03,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 2.72,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 169.7,
+        "mean_abs_speaker_count_error": 1.667,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 17.02,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 17.02,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 10.11,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 10.11,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 35.58,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.69,
+          "speaker_confusion_percent": 15.7,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 66.11,
+          "missed_speech_percent": 57.39,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 8.15,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 16.09,
+        "oracle_vad_oracle_k_der_percent": 8.62,
+        "oracle_vad_strict_der_percent": 32.23,
+        "auto_vad_auto_k_der_percent": 51.48
+      }
+    },
+    "univ_full_eres2conformer_large": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 148.0,
+        "mean_abs_speaker_count_error": 0.25,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 12.16,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 12.16,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 5.04,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.04,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 24.39,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.68,
+          "speaker_confusion_percent": 14.31,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 32.01,
+          "missed_speech_percent": 19.7,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 12.29,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 148.0,
+        "mean_abs_speaker_count_error": 0.15,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 3.11,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.11,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.17,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.17,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 18.94,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.67,
+          "speaker_confusion_percent": 5.81,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 37.06,
+          "missed_speech_percent": 33.49,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.57,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 148.0,
+        "mean_abs_speaker_count_error": 0.5,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 4.65,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 4.65,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 3.36,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.36,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 27.2,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 7.1,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 68.16,
+          "missed_speech_percent": 66.95,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 0.83,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 148.0,
+        "mean_abs_speaker_count_error": 0.667,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 9.93,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.93,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 7.73,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 7.73,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 30.18,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.71,
+          "speaker_confusion_percent": 10.29,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 61.63,
+          "missed_speech_percent": 57.28,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 3.77,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 7.46,
+        "oracle_vad_oracle_k_der_percent": 4.33,
+        "oracle_vad_strict_der_percent": 25.18,
+        "auto_vad_auto_k_der_percent": 49.71
+      }
+    },
+    "univ_full_eres2conformer_v2_diar": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 153.2,
+        "mean_abs_speaker_count_error": 0.05,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.27,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.27,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.67,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.67,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 14.34,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.73,
+          "speaker_confusion_percent": 4.2,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 21.44,
+          "missed_speech_percent": 19.46,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 1.96,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 153.2,
+        "mean_abs_speaker_count_error": 0.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 0.5,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.5,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.5,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.5,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 15.06,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.68,
+          "speaker_confusion_percent": 1.93,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 34.03,
+          "missed_speech_percent": 33.32,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.71,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 153.2,
+        "mean_abs_speaker_count_error": 0.188,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.54,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.54,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 3.59,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.59,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 22.89,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 2.79,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 68.78,
+          "missed_speech_percent": 66.95,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 1.44,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 153.2,
+        "mean_abs_speaker_count_error": 1.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 5.41,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.41,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 7.67,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 7.67,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 26.51,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.7,
+          "speaker_confusion_percent": 6.62,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 61.02,
+          "missed_speech_percent": 57.26,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 3.19,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 2.18,
+        "oracle_vad_oracle_k_der_percent": 3.36,
+        "oracle_vad_strict_der_percent": 19.7,
+        "auto_vad_auto_k_der_percent": 46.32
+      }
+    },
+    "univ_full_eres2conformer_v2_large": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 177.0,
+        "mean_abs_speaker_count_error": 0.2,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 5.86,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.86,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 2.36,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.36,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 19.37,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.7,
+          "speaker_confusion_percent": 9.26,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 23.2,
+          "missed_speech_percent": 19.5,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 3.67,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 177.0,
+        "mean_abs_speaker_count_error": 0.05,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.18,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.18,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.74,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.74,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 16.51,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.68,
+          "speaker_confusion_percent": 3.38,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 35.06,
+          "missed_speech_percent": 33.37,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.68,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 177.0,
+        "mean_abs_speaker_count_error": 0.25,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 3.55,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.55,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 3.93,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.93,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 24.58,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 4.48,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.21,
+          "missed_speech_percent": 66.97,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 1.85,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 177.0,
+        "mean_abs_speaker_count_error": 1.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 8.2,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 8.2,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 7.77,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 7.77,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 28.55,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.73,
+          "speaker_confusion_percent": 8.63,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 61.45,
+          "missed_speech_percent": 57.28,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 3.6,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 4.7,
+        "oracle_vad_oracle_k_der_percent": 3.7,
+        "oracle_vad_strict_der_percent": 22.25,
+        "auto_vad_auto_k_der_percent": 47.23
+      }
+    },
+    "univ_full_eres2conformer_xl": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 147.5,
+        "mean_abs_speaker_count_error": 0.3,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 7.92,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 7.92,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 2.85,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.85,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 21.85,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.66,
+          "speaker_confusion_percent": 11.78,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 26.67,
+          "missed_speech_percent": 19.59,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 7.06,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 147.5,
+        "mean_abs_speaker_count_error": 0.2,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 3.19,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.19,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.93,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.93,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 19.09,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.67,
+          "speaker_confusion_percent": 5.96,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 35.39,
+          "missed_speech_percent": 33.38,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.01,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 147.5,
+        "mean_abs_speaker_count_error": 0.312,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 3.58,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.58,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 3.08,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.08,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 24.81,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 4.71,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 68.17,
+          "missed_speech_percent": 66.93,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 0.85,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 147.5,
+        "mean_abs_speaker_count_error": 1.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 7.97,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 7.97,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 6.94,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 6.94,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 28.36,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.73,
+          "speaker_confusion_percent": 8.45,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 61.54,
+          "missed_speech_percent": 57.28,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 3.69,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 5.67,
+        "oracle_vad_oracle_k_der_percent": 3.45,
+        "oracle_vad_strict_der_percent": 23.53,
+        "auto_vad_auto_k_der_percent": 47.94
+      }
+    },
+    "univ_full_eres2conformer_xl_diar": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 158.5,
+        "mean_abs_speaker_count_error": 0.05,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.2,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.2,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.71,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.71,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 14.27,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.74,
+          "speaker_confusion_percent": 4.12,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 23.48,
+          "missed_speech_percent": 19.51,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 3.94,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 158.5,
+        "mean_abs_speaker_count_error": 0.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 0.44,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.44,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.41,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.41,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 14.99,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.68,
+          "speaker_confusion_percent": 1.86,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 33.96,
+          "missed_speech_percent": 33.32,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.64,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 158.5,
+        "mean_abs_speaker_count_error": 0.375,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 3.3,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.3,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 4.46,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 4.46,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 24.38,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 4.28,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 68.98,
+          "missed_speech_percent": 66.95,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 1.64,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 158.5,
+        "mean_abs_speaker_count_error": 2.333,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 18.81,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 18.81,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 10.82,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 10.82,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 36.71,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.72,
+          "speaker_confusion_percent": 16.81,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.71,
+          "missed_speech_percent": 57.24,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 11.89,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 5.94,
+        "oracle_vad_oracle_k_der_percent": 4.35,
+        "oracle_vad_strict_der_percent": 22.59,
+        "auto_vad_auto_k_der_percent": 49.03
+      }
+    },
+    "univ_full_eres2conformer_xl_diar_adapt": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 161.3,
+        "mean_abs_speaker_count_error": 0.05,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.35,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.35,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.67,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.67,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 14.37,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.74,
+          "speaker_confusion_percent": 4.22,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 21.22,
+          "missed_speech_percent": 19.47,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 1.73,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 161.3,
+        "mean_abs_speaker_count_error": 0.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 0.49,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.49,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.47,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.47,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 15.06,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.68,
+          "speaker_confusion_percent": 1.92,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 33.96,
+          "missed_speech_percent": 33.31,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.65,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 161.3,
+        "mean_abs_speaker_count_error": 0.188,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.48,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.48,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 2.65,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.65,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 22.78,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 2.68,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 68.84,
+          "missed_speech_percent": 66.93,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 1.52,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 161.3,
+        "mean_abs_speaker_count_error": 1.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 5.14,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 5.14,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 9.01,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.01,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 26.28,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.72,
+          "speaker_confusion_percent": 6.37,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.18,
+          "missed_speech_percent": 57.25,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 11.36,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 2.12,
+        "oracle_vad_oracle_k_der_percent": 3.45,
+        "oracle_vad_strict_der_percent": 19.62,
+        "auto_vad_auto_k_der_percent": 48.3
+      }
+    },
+    "univ_full_resnet34_arcface": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 163.0,
+        "mean_abs_speaker_count_error": 0.35,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 12.33,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 12.33,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 4.95,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 4.95,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 24.82,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.65,
+          "speaker_confusion_percent": 14.77,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 30.38,
+          "missed_speech_percent": 19.68,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 10.67,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 163.0,
+        "mean_abs_speaker_count_error": 0.35,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 8.37,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 8.37,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.65,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.65,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 23.73,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.64,
+          "speaker_confusion_percent": 10.64,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 37.68,
+          "missed_speech_percent": 33.53,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 4.15,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 163.0,
+        "mean_abs_speaker_count_error": 0.562,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 6.61,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 6.61,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 4.17,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 4.17,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 27.95,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 7.85,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.4,
+          "missed_speech_percent": 67.01,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 2.01,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 163.0,
+        "mean_abs_speaker_count_error": 1.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 8.33,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 8.33,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 8.38,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 8.38,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 28.86,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.71,
+          "speaker_confusion_percent": 8.96,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 62.92,
+          "missed_speech_percent": 57.35,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 5.0,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 8.91,
+        "oracle_vad_oracle_k_der_percent": 4.79,
+        "oracle_vad_strict_der_percent": 26.34,
+        "auto_vad_auto_k_der_percent": 50.09
+      }
+    },
+    "univ_full_eres2conformer_base_diar": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 134.0,
+        "mean_abs_speaker_count_error": 0.05,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.44,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.44,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.7,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.7,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 14.44,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.74,
+          "speaker_confusion_percent": 4.29,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 24.23,
+          "missed_speech_percent": 19.51,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 4.69,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 134.0,
+        "mean_abs_speaker_count_error": 0.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 0.48,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.48,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.47,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.47,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 15.06,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.69,
+          "speaker_confusion_percent": 1.92,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 35.74,
+          "missed_speech_percent": 33.35,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.39,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 134.0,
+        "mean_abs_speaker_count_error": 0.312,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 4.5,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 4.5,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 3.36,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 3.36,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 25.37,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 5.27,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.66,
+          "missed_speech_percent": 66.96,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 2.31,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 134.0,
+        "mean_abs_speaker_count_error": 1.333,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 6.47,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 6.47,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 9.49,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.49,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 27.48,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.72,
+          "speaker_confusion_percent": 7.58,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.48,
+          "missed_speech_percent": 57.24,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 11.67,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 3.22,
+        "oracle_vad_oracle_k_der_percent": 3.75,
+        "oracle_vad_strict_der_percent": 20.59,
+        "auto_vad_auto_k_der_percent": 49.78
+      }
+    },
+    "univ_full_eres2conformer_xl_vox2_diar": {
+      "callhome": {
+        "corpus": "callhome",
+        "num_sessions": 20,
+        "wall_time_sec": 68.7,
+        "mean_abs_speaker_count_error": 0.05,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 1.29,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.29,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 1.7,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 1.7,
+          "total_ref_speech_sec": 3541.67
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 14.34,
+          "missed_speech_percent": 8.41,
+          "false_alarm_percent": 1.74,
+          "speaker_confusion_percent": 4.2,
+          "total_ref_speech_sec": 5652.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 23.78,
+          "missed_speech_percent": 19.48,
+          "false_alarm_percent": 0.02,
+          "speaker_confusion_percent": 4.27,
+          "total_ref_speech_sec": 3541.67
+        }
+      },
+      "fisher": {
+        "corpus": "fisher",
+        "num_sessions": 20,
+        "wall_time_sec": 68.7,
+        "mean_abs_speaker_count_error": 0.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 0.44,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.44,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 0.42,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 0.42,
+          "total_ref_speech_sec": 8057.56
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 15.0,
+          "missed_speech_percent": 12.45,
+          "false_alarm_percent": 0.68,
+          "speaker_confusion_percent": 1.86,
+          "total_ref_speech_sec": 12988.45
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 35.66,
+          "missed_speech_percent": 33.34,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.32,
+          "total_ref_speech_sec": 8057.56
+        }
+      },
+      "ami": {
+        "corpus": "ami",
+        "num_sessions": 16,
+        "wall_time_sec": 68.7,
+        "mean_abs_speaker_count_error": 0.188,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 2.59,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.59,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 2.69,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 2.69,
+          "total_ref_speech_sec": 18853.04
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 23.55,
+          "missed_speech_percent": 19.98,
+          "false_alarm_percent": 0.12,
+          "speaker_confusion_percent": 3.45,
+          "total_ref_speech_sec": 33952.83
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.53,
+          "missed_speech_percent": 66.96,
+          "false_alarm_percent": 0.38,
+          "speaker_confusion_percent": 2.18,
+          "total_ref_speech_sec": 18853.04
+        }
+      },
+      "icsi": {
+        "corpus": "icsi",
+        "num_sessions": 3,
+        "wall_time_sec": 68.7,
+        "mean_abs_speaker_count_error": 1.0,
+        "oracle_vad_auto_k_c025_noovl": {
+          "der_percent": 6.57,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 6.57,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_oracle_k_c025_noovl": {
+          "der_percent": 9.96,
+          "missed_speech_percent": 0.0,
+          "false_alarm_percent": 0.0,
+          "speaker_confusion_percent": 9.96,
+          "total_ref_speech_sec": 5514.39
+        },
+        "oracle_vad_auto_k_c000_full": {
+          "der_percent": 27.3,
+          "missed_speech_percent": 19.18,
+          "false_alarm_percent": 0.7,
+          "speaker_confusion_percent": 7.42,
+          "total_ref_speech_sec": 11137.66
+        },
+        "auto_vad_auto_k_c025_noovl": {
+          "der_percent": 69.76,
+          "missed_speech_percent": 57.24,
+          "false_alarm_percent": 0.57,
+          "speaker_confusion_percent": 11.94,
+          "total_ref_speech_sec": 5514.39
+        }
+      },
+      "macro_4corpus": {
+        "oracle_vad_auto_k_der_percent": 2.72,
+        "oracle_vad_oracle_k_der_percent": 3.69,
+        "oracle_vad_strict_der_percent": 20.05,
+        "auto_vad_auto_k_der_percent": 49.68
+      }
+    }
+  }
+}

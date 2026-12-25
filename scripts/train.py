@@ -77,6 +77,46 @@ def main() -> None:
         default="",
         help="Optional directory for caching acoustic features.",
     )
+    parser.add_argument(
+        "--sharded_cache_dir",
+        type=str,
+        default="",
+        help="Optional float16 ShardedFeatureStore directory for multi-corpus training.",
+    )
+    parser.add_argument(
+        "--lmft_steps",
+        type=int,
+        default=0,
+        help="Optional Stage-2 Large-Margin Fine-Tuning steps.",
+    )
+    parser.add_argument(
+        "--lmft_seq_len",
+        type=int,
+        default=560,
+        help="Stage-2 LMFT sequence length in frames.",
+    )
+    parser.add_argument(
+        "--swa_last_k",
+        type=int,
+        default=0,
+        help="Average last K checkpoints via SWA.",
+    )
+    parser.add_argument(
+        "--recalibrate_bn_batches",
+        type=int,
+        default=0,
+        help="Clean batches for exact population BatchNorm recalibration.",
+    )
+    parser.add_argument(
+        "--use_pmap",
+        action="store_true",
+        help="Enable multi-device jax.pmap training via flaxspeaker.trainer.",
+    )
+    parser.add_argument(
+        "--no_resume",
+        action="store_true",
+        help="Start fresh instead of resuming existing trainer checkpoints.",
+    )
     args = parser.parse_args()
 
     if args.config:
@@ -92,12 +132,45 @@ def main() -> None:
         exp_cfg.data.test_csv = args.eval_csv
     if args.trials_file:
         exp_cfg.data.trials_file = args.trials_file
+    if args.sharded_cache_dir:
+        exp_cfg.data.sharded_cache_dir = args.sharded_cache_dir
     if args.num_steps > 0:
         exp_cfg.train.num_steps = args.num_steps
     if args.learning_rate > 0.0:
         exp_cfg.train.learning_rate = args.learning_rate
     if args.output_dir:
         exp_cfg.train.saved_model_dir = args.output_dir
+
+    use_unified_trainer = bool(
+        args.use_pmap
+        or args.sharded_cache_dir
+        or exp_cfg.data.sharded_cache_dir
+        or args.lmft_steps > 0
+        or args.swa_last_k > 0
+        or args.recalibrate_bn_batches > 0
+    )
+    if use_unified_trainer:
+        from flaxspeaker import trainer as trainer_mod  # noqa: E402
+
+        out_dir = (
+            args.output_dir
+            or exp_cfg.train.saved_model_dir
+            or exp_cfg.model.saved_model_path
+            or "outputs/flaxspeaker_run"
+        )
+        t_cfg = trainer_mod.TrainerConfig(
+            output_dir=out_dir,
+            use_pmap=bool(args.use_pmap),
+            resume=not bool(args.no_resume),
+            lmft_steps=int(args.lmft_steps),
+            lmft_seq_len=int(args.lmft_seq_len),
+            swa_last_k=int(args.swa_last_k),
+            recalibrate_bn_batches=int(args.recalibrate_bn_batches),
+            cache_dir=args.cache_dir if args.cache_dir else None,
+        )
+        _, metrics = trainer_mod.FlaxSpeakerTrainer(exp_cfg, t_cfg).fit()
+        print("Training Summary:", json.dumps(metrics, indent=2))
+        return
 
     if exp_cfg.data.train_csv:
         exp_cfg.data.train_csv = dataset.resolve_data_path(exp_cfg.data.train_csv)
@@ -230,7 +303,11 @@ def main() -> None:
     )
     if out_dir:
         hf_cfg = hf_compat.FlaxSpeakerConfig.from_experiment_config(exp_cfg)
-        hf_model = hf_compat.FlaxSpeakerModel(config=hf_cfg, params=state.params)
+        hf_model = hf_compat.FlaxSpeakerModel(
+            config=hf_cfg,
+            params=state.params,
+            batch_stats=getattr(state, "batch_stats", None),
+        )
         hf_model.save_pretrained(out_dir, metrics=metrics_record)
         print(f"Saved HuggingFace-compatible pretrained model to: {out_dir}")
 

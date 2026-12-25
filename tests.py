@@ -682,8 +682,8 @@ class TestExportAndHuggingFaceCompat(TestBase):
         from unittest import mock
 
         self.assertEqual(len(hf_compat.CONTROLLED_ABLATION_MODEL_IDS), 44)
-        self.assertEqual(len(hf_compat.FULL_DATA_FLAGSHIP_IDS), 15)
-        self.assertEqual(len(hf_compat.PRETRAINED_MODEL_IDS), 59)
+        self.assertEqual(len(hf_compat.FULL_DATA_FLAGSHIP_IDS), 17)
+        self.assertEqual(len(hf_compat.PRETRAINED_MODEL_IDS), 61)
         self.assertEqual(
             hf_compat.HF_COLLECTION_URL,
             "https://huggingface.co/collections/wq2012/flaxspeaker",
@@ -1959,9 +1959,10 @@ class TestPhase2ConvergedDeliverables(unittest.TestCase):
         with open(os.path.join(pm, "benchmark_results.json"), "r", encoding="utf-8") as f:
             bench = json.load(f)
 
-        self.assertIn(len(bench["experiments"]), (44, 48, 49, 50, 54, 55, 57, 58, 59))
+        self.assertIn(len(bench["experiments"]), (44, 48, 49, 50, 54, 55, 57, 58, 59, 60, 61))
         self.assertIn(
-            len(bench.get("tflite_exports", {})), (12, 14, 16, 18, 20, 22, 24, 26, 28, 30)
+            len(bench.get("tflite_exports", {})),
+            (12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34),
         )
 
         vox_ds = bench["datasets"]["voxceleb1"]
@@ -3466,6 +3467,260 @@ class TestV070Innovations(unittest.TestCase):
         self.assertEqual(len(s1), 1)
         self.assertEqual(len(s2), 1)
         self.assertNotEqual(s1[0].speaker_id, s2[0].speaker_id)
+
+
+class TestV090ProductionReadiness(unittest.TestCase):
+    """Tests for v0.9.0 batch inference, calibration, dynamic ONNX, diarization, CLI, and trainer."""
+
+    def _make_tiny_bn_model(self):
+        cfg = configs.ExperimentConfig()
+        cfg.model.backbone = configs.BackboneType.ERES2CONFORMER
+        cfg.model.apply_size_variant("tiny")
+        cfg.model.pooling.pooling_type = configs.PoolingType.CATP
+        cfg.model.seq_len = 80
+        cfg.model.min_seq_len = 48
+        cfg.model.full_sequence_inference = True
+        cfg.eval.full_sequence_inference = True
+        hf_cfg = hf_compat.FlaxSpeakerConfig.from_experiment_config(cfg)
+        return cfg, hf_compat.FlaxSpeakerModel(config=hf_cfg)
+
+    def test_batch_embedding_extraction_and_bundled_calibration(self):
+        import tempfile
+
+        _, model = self._make_tiny_bn_model()
+        rng = np.random.default_rng(7)
+        sr = 16000
+        # Three distinct-length waveforms (1.2s, 2.8s, 4.1s) to exercise bucketed batching
+        wavs = [
+            (0.25 * np.sin(2.0 * np.pi * f0 * np.arange(int(sr * dur)) / sr)
+             + rng.normal(0.0, 0.01, size=int(sr * dur))).astype(np.float32)
+            for f0, dur in ((140.0, 1.2), (240.0, 2.8), (140.0, 4.1))
+        ]
+        batch_embs = model.extract_embeddings_batch(wavs, batch_size=2)
+        self.assertEqual(batch_embs.shape, (3, model.exp_config.model.embedding_dim))
+        for i, w in enumerate(wavs):
+            single = model.extract_embedding(w)
+            cos = float(
+                np.dot(batch_embs[i], single)
+                / (np.linalg.norm(batch_embs[i]) * np.linalg.norm(single) + 1e-8)
+            )
+            self.assertGreater(cos, 0.9999)
+
+        # Bundled cohort AS-Norm + pure-NumPy QMF serialization round-trip
+        cohort = rng.normal(0.0, 1.0, size=(32, batch_embs.shape[1])).astype(np.float32)
+        cohort /= np.linalg.norm(cohort, axis=1, keepdims=True)
+        cal = scoring.QualityMeasureCalibrator().fit(
+            scores=np.array([0.8, 0.7, 0.9, 0.1, 0.0, -0.1]),
+            labels=[1, 1, 1, 0, 0, 0],
+            enroll_frames=np.array([150, 200, 180, 150, 200, 180]),
+            test_frames=np.array([160, 190, 210, 140, 170, 220]),
+        )
+        with tempfile.TemporaryDirectory() as tmpd:
+            model.save_pretrained(tmpd)
+            model.save_calibration(
+                tmpd,
+                cohort_embeddings=cohort,
+                qmf_calibrator=cal,
+                as_norm_top_k=16,
+                calibrated_threshold=0.0,
+                raw_threshold=0.5,
+            )
+            reloaded = hf_compat.load_pretrained(tmpd)
+            self.assertIsNotNone(reloaded.cohort_embeddings)
+            self.assertIsNotNone(reloaded._qmf_calibrator)
+            dec_raw = reloaded.verify_decision(wavs[0], wavs[2], calibrate=False)
+            dec_cal = reloaded.verify_decision(wavs[0], wavs[2], calibrate=True)
+            self.assertFalse(dec_raw["calibrated"])
+            self.assertTrue(dec_cal["calibrated"])
+            self.assertIn("same_speaker", dec_cal)
+            self.assertAlmostEqual(dec_cal["threshold"], 0.0, places=5)
+
+    def test_dynamic_onnx_export_and_multi_window_tflite(self):
+        import tempfile
+
+        try:
+            import onnx  # noqa: F401
+            import onnxruntime  # noqa: F401
+            import tf2onnx  # noqa: F401
+        except ImportError:
+            self.skipTest("onnx/onnxruntime/tf2onnx not installed")
+
+        from flaxspeaker import export
+
+        cfg, model = self._make_tiny_bn_model()
+        rng = np.random.default_rng(123)
+        with tempfile.TemporaryDirectory() as tmpd:
+            onnx_fp32 = os.path.join(tmpd, "enc.onnx")
+            info = export.export_to_onnx(
+                model.state,
+                cfg,
+                onnx_fp32,
+                opset=17,
+                dynamic_time=True,
+                dynamic_batch=True,
+                quantize_int8=False,
+            )
+            self.assertTrue(os.path.isfile(onnx_fp32))
+            self.assertGreater(info["size_bytes"], 1000)
+
+            runner = export.ONNXSpeakerRunner(onnx_fp32)
+            # Test parity across two distinct durations (80 and 160 frames)
+            for t_len in (80, 160):
+                feat = rng.normal(0.0, 1.0, size=(t_len, 80)).astype(np.float32)
+                e_onnx = runner(feat)
+                if info["dynamic_time"]:
+                    e_jax = np.asarray(
+                        model(jnp.asarray(feat[None, :, :], dtype=jnp.float32))[0],
+                        dtype=np.float32,
+                    )
+                    cos = float(
+                        np.dot(e_onnx, e_jax)
+                        / (np.linalg.norm(e_onnx) * np.linalg.norm(e_jax) + 1e-8)
+                    )
+                    self.assertGreater(cos, 0.999)
+                else:
+                    self.assertEqual(e_onnx.shape, (cfg.model.embedding_dim,))
+
+            # Multi-window TFLite verification
+            tfl_path = os.path.join(tmpd, "enc.tflite")
+            export.export_to_tflite(model.state, cfg, tfl_path, seq_len=80)
+            tfl_mw = export.TFLiteSpeakerRunner(tfl_path, multi_window=True)
+            long_feat = rng.normal(0.0, 1.0, size=(220, 80)).astype(np.float32)
+            e_mw = tfl_mw(long_feat)
+            self.assertEqual(e_mw.shape, (cfg.model.embedding_dim,))
+            self.assertAlmostEqual(float(np.linalg.norm(e_mw)), 1.0, delta=1e-3)
+
+    def test_end_to_end_diarization_and_der_scoring(self):
+        import tempfile
+
+        from flaxspeaker import diarization
+
+        sr = 16000
+        rng = np.random.default_rng(99)
+        # Synthesize a 16-second alternating 2-speaker recording
+        # Spk0: [0.5, 4.5] and [9.0, 12.5]; Spk1: [5.0, 8.5] and [13.0, 15.5]
+        wav = rng.normal(0.0, 0.002, size=16 * sr).astype(np.float32)
+        ref_turns = [
+            (0.5, 4.5, "spkA", 130.0),
+            (5.0, 8.5, "spkB", 290.0),
+            (9.0, 12.5, "spkA", 130.0),
+            (13.0, 15.5, "spkB", 290.0),
+        ]
+        for s, e, _, f0 in ref_turns:
+            si, ei = int(s * sr), int(e * sr)
+            t = np.arange(ei - si, dtype=np.float32) / sr
+            wav[si:ei] += (
+                0.4 * np.sin(2.0 * np.pi * f0 * t)
+                + 0.2 * np.sin(2.0 * np.pi * 2.0 * f0 * t)
+            ).astype(np.float32)
+
+        # Deterministic spectral-frequency stub encoder verifying clustering + RTTM + DER
+        def _stub_encoder(win_wavs):
+            embs = []
+            for w in win_wavs:
+                spec = np.abs(np.fft.rfft(w, n=1024))
+                freqs = np.fft.rfftfreq(1024, d=1.0 / sr)
+                low_e = float(np.sum(spec[(freqs >= 90) & (freqs <= 180)]))
+                high_e = float(np.sum(spec[(freqs >= 240) & (freqs <= 360)]))
+                v = np.array([low_e, high_e, 0.01, 0.01], dtype=np.float32)
+                embs.append(v / (np.linalg.norm(v) + 1e-8))
+            return np.stack(embs, axis=0)
+
+        d_cfg = diarization.DiarizationConfig(
+            window_sec=1.2, step_sec=0.6, num_speakers=2
+        )
+        with tempfile.TemporaryDirectory() as tmpd:
+            rttm_out = os.path.join(tmpd, "hyp.rttm")
+            segs = diarization.diarize_audio(
+                wav,
+                _stub_encoder,
+                config=d_cfg,
+                session_id="synth_call",
+                output_rttm=rttm_out,
+            )
+            self.assertGreaterEqual(len(segs), 4)
+            self.assertTrue(os.path.isfile(rttm_out))
+            self.assertEqual(len({s.speaker for s in segs}), 2)
+
+            ref_segs = [(s, e, spk) for s, e, spk, _ in ref_turns]
+            der_res = diarization.compute_diarization_error_rate(
+                ref_segs, segs, collar_sec=0.25
+            )
+            self.assertLess(der_res["der_percent"], 5.0)
+            self.assertLess(der_res["speaker_confusion"], 2.0)
+
+    def test_unified_trainer_resume_swa_and_bn_preservation(self):
+        import csv
+        import tempfile
+        import soundfile as sf
+
+        from flaxspeaker import trainer
+
+        rng = np.random.default_rng(17)
+        sr = 16000
+        with tempfile.TemporaryDirectory() as tmpd:
+            train_csv = os.path.join(tmpd, "train.csv")
+            rows = []
+            for spk_i in range(4):
+                for utt_i in range(2):
+                    wp = os.path.join(tmpd, f"s{spk_i}_u{utt_i}.wav")
+                    t = np.arange(int(1.2 * sr), dtype=np.float32) / sr
+                    f0 = 120.0 + 35.0 * spk_i
+                    sig = (
+                        0.3 * np.sin(2.0 * np.pi * f0 * t)
+                        + rng.normal(0.0, 0.01, size=t.shape[0])
+                    ).astype(np.float32)
+                    sf.write(wp, sig, sr)
+                    rows.append([f"spk_{spk_i}", wp])
+            with open(train_csv, "w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["speaker", "utterance"])
+                w.writerows(rows)
+
+            cfg, _ = self._make_tiny_bn_model()
+            cfg.data.train_csv = train_csv
+            cfg.train.loss.loss_type = configs.LossType.ARCFACE
+            cfg.train.batch_size = 4
+            cfg.train.num_steps = 4
+            cfg.train.warmup_steps = 1
+            out_dir = os.path.join(tmpd, "trained_model")
+
+            t_cfg = trainer.TrainerConfig(
+                output_dir=out_dir,
+                use_pmap=False,
+                checkpoint_every=2,
+                log_every=2,
+                swa_last_k=2,
+                recalibrate_bn_batches=2,
+            )
+            hf_model, metrics = trainer.FlaxSpeakerTrainer(cfg, t_cfg).fit()
+            self.assertEqual(metrics["num_steps"], 4)
+            self.assertTrue(os.path.isfile(os.path.join(out_dir, "model.safetensors")))
+            self.assertTrue(bool(hf_model.batch_stats))
+
+            # Verify batch_stats were actually saved to model.safetensors and reloaded!
+            reloaded = hf_compat.load_pretrained(out_dir)
+            self.assertTrue(bool(reloaded.batch_stats))
+            e_before = hf_model.extract_embedding(rows[0][1])
+            e_after = reloaded.extract_embedding(rows[0][1])
+            self.assertGreater(
+                float(np.dot(e_before, e_after) / (np.linalg.norm(e_before) * np.linalg.norm(e_after) + 1e-8)),
+                0.9999,
+            )
+
+    def test_cli_subcommands_models_and_verify(self):
+        import io
+        from contextlib import redirect_stdout
+        from flaxspeaker import __main__ as cli_main
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            cli_main.main(["models", "--flagships"])
+        lines = [ln.strip() for ln in buf.getvalue().splitlines() if ln.strip()]
+        self.assertGreaterEqual(len(lines), 15)
+        self.assertTrue(
+            any("univ_full_eres2conformer_xl_diar_adapt" in ln for ln in lines)
+        )
 
 
 if __name__ == "__main__":

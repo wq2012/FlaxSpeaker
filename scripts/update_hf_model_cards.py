@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate and (optionally) push model cards, metadata, and weights for all 59 HF repos.
+"""Regenerate and (optionally) push model cards, metadata, and weights for all 61 HF repos.
 
 For every `pretrained_models/<model_id>/`:
   1. regenerates `README.md` from `config.json` + `eval_results.json` via
@@ -32,12 +32,21 @@ from flaxspeaker import model_card  # noqa: E402
 
 PM = os.path.join(REPO_ROOT, "pretrained_models")
 
-METADATA_FILES = ("README.md", "config.json", "eval_results.json")
+METADATA_FILES = (
+    "README.md",
+    "config.json",
+    "eval_results.json",
+    "calibration.json",
+    "vox1_oeh_eval_results.json",
+)
 WEIGHT_FILES = (
     "model.safetensors",
     "flax_model.msgpack",
     "model_fp32.tflite",
     "model_int8.tflite",
+    "model_fp32.onnx",
+    "model_int8.onnx",
+    "cohort_centroids.npz",
 )
 
 
@@ -82,8 +91,8 @@ def main() -> None:
     parser.add_argument(
         "--commit_message",
         default=(
-            "v0.8.0: 7-corpus diarization + SV flagships, 59-model zoo, "
-            "30 TFLite exports, and updated model cards"
+            "v0.9.0: zero-Vox1 flagships, dynamic ONNX, bundled calibration, "
+            "4-corpus NIST DER, and updated model cards"
         ),
     )
     args = parser.parse_args()

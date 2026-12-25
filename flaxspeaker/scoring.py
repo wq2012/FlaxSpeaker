@@ -875,6 +875,12 @@ class QualityMeasureCalibrator:
     def __init__(self, c_reg: float = 1.0):
         self.c_reg = float(c_reg)
         self._clf: Any = None
+        self._coef: Optional[np.ndarray] = None
+        self._intercept: float = 0.0
+        self.use_frames: bool = False
+        self.use_norms: bool = False
+        self.use_cohort_mean: bool = False
+        self.use_cohort_std: bool = False
 
     @staticmethod
     def build_features(
@@ -946,7 +952,43 @@ class QualityMeasureCalibrator:
             C=self.c_reg, class_weight="balanced", max_iter=500
         )
         self._clf.fit(feats, y)
+        self._coef = np.asarray(self._clf.coef_, dtype=np.float64).reshape(-1)
+        self._intercept = float(np.asarray(self._clf.intercept_, dtype=np.float64).reshape(-1)[0])
+        self.use_frames = enroll_frames is not None and test_frames is not None
+        self.use_norms = enroll_norms is not None and test_norms is not None
+        self.use_cohort_mean = (
+            enroll_cohort_mean is not None and test_cohort_mean is not None
+        )
+        self.use_cohort_std = (
+            enroll_cohort_std is not None and test_cohort_std is not None
+        )
         return self
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serializes fitted logistic QMF parameters into plain JSON-safe dict."""
+        if self._coef is None:
+            raise RuntimeError("QualityMeasureCalibrator must be fit before to_dict().")
+        return {
+            "c_reg": float(self.c_reg),
+            "coef": [float(v) for v in self._coef.tolist()],
+            "intercept": float(self._intercept),
+            "use_frames": bool(self.use_frames),
+            "use_norms": bool(self.use_norms),
+            "use_cohort_mean": bool(self.use_cohort_mean),
+            "use_cohort_std": bool(self.use_cohort_std),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "QualityMeasureCalibrator":
+        """Restores a fitted calibrator for zero-sklearn pure-NumPy inference."""
+        obj = cls(c_reg=float(data.get("c_reg", 1.0)))
+        obj._coef = np.asarray(data["coef"], dtype=np.float64).reshape(-1)
+        obj._intercept = float(data.get("intercept", 0.0))
+        obj.use_frames = bool(data.get("use_frames", False))
+        obj.use_norms = bool(data.get("use_norms", False))
+        obj.use_cohort_mean = bool(data.get("use_cohort_mean", False))
+        obj.use_cohort_std = bool(data.get("use_cohort_std", False))
+        return obj
 
     def predict(
         self,
@@ -961,19 +1003,23 @@ class QualityMeasureCalibrator:
         test_cohort_std: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         """Returns calibrated log-likelihood-ratio scores."""
-        if self._clf is None:
+        if self._coef is None and self._clf is None:
             raise RuntimeError("QualityMeasureCalibrator must be fit before predict().")
         feats = self.build_features(
             scores,
-            enroll_frames,
-            test_frames,
-            enroll_norms,
-            test_norms,
-            enroll_cohort_mean,
-            test_cohort_mean,
-            enroll_cohort_std,
-            test_cohort_std,
+            enroll_frames if (self.use_frames or self._coef is None) else None,
+            test_frames if (self.use_frames or self._coef is None) else None,
+            enroll_norms if (self.use_norms or self._coef is None) else None,
+            test_norms if (self.use_norms or self._coef is None) else None,
+            enroll_cohort_mean if (self.use_cohort_mean or self._coef is None) else None,
+            test_cohort_mean if (self.use_cohort_mean or self._coef is None) else None,
+            enroll_cohort_std if (self.use_cohort_std or self._coef is None) else None,
+            test_cohort_std if (self.use_cohort_std or self._coef is None) else None,
         )
+        if self._coef is not None:
+            return np.asarray(
+                feats @ self._coef + self._intercept, dtype=np.float64
+            )
         return np.asarray(self._clf.decision_function(feats), dtype=np.float64)
 
 

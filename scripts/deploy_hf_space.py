@@ -43,8 +43,8 @@ def main() -> None:
         folder_path=SPACE_DIR,
         ignore_patterns=["__pycache__/*", "*.pyc"],
         commit_message=(
-            "Deploy FlaxSpeaker v0.7.0 Gradio demo "
-            "(real inference, 55 models, per-model calibrated thresholds)"
+            "Deploy FlaxSpeaker v0.9.0 Gradio demo "
+            "(61 models, speaker verification + diarization timeline tabs)"
         ),
     )
     print(f"Uploaded {SPACE_DIR} to https://huggingface.co/spaces/{args.repo_id}")

@@ -58,7 +58,7 @@ class StatsPooling(nn.Module):
             var = jnp.sum(((x - mean[:, None, :]) ** 2) * mask_f, axis=1) / denom
         else:
             mean = jnp.mean(x, axis=1)
-            var = jnp.var(x, axis=1)
+            var = jnp.mean(jnp.square(x - mean[:, None, :]), axis=1)
         std = jnp.sqrt(jnp.maximum(var, self.eps))
         return jnp.concatenate([mean, std], axis=-1)
 
@@ -107,7 +107,9 @@ class AttentiveStatsPooling(nn.Module):
                 )
             else:
                 mean_ctx = jnp.mean(x, axis=1, keepdims=True)
-                var_ctx = jnp.var(x, axis=1, keepdims=True)
+                var_ctx = jnp.mean(
+                    jnp.square(x - mean_ctx), axis=1, keepdims=True
+                )
             std_ctx = jnp.sqrt(jnp.maximum(var_ctx, self.eps))
             mean_rep = jnp.broadcast_to(mean_ctx, (bsz, seq_len, feat_dim))
             std_rep = jnp.broadcast_to(std_ctx, (bsz, seq_len, feat_dim))
@@ -251,7 +253,7 @@ class ContextAttentiveTemporalPooling(nn.Module):
                 )
             else:
                 mu_g = jnp.mean(x, axis=1)
-                var_g = jnp.var(x, axis=1)
+                var_g = jnp.mean(jnp.square(x - mu_g[:, None, :]), axis=1)
             std_g = jnp.sqrt(jnp.maximum(var_g, self.eps))
             ctx_vec = jnp.concatenate([mu_g, std_g], axis=-1)
             h_ctx = nn.Dense(att_dim, use_bias=False, name="catp_ctx")(ctx_vec)

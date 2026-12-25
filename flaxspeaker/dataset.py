@@ -148,7 +148,23 @@ def get_csv_spk_to_utts(csv_file: str) -> SpkToUtts:
                 continue
             spk = row[0].strip()
             utt_raw = row[1].strip()
-            if not spk or not utt_raw or (spk == "speaker_id" and utt_raw == "audio_path"):
+            if not spk or not utt_raw:
+                continue
+            if (
+                spk.lower() in {"speaker", "speaker_id", "spk", "spk_id"}
+                and utt_raw.lower()
+                in {
+                    "utterance",
+                    "utterance_path",
+                    "audio",
+                    "audio_path",
+                    "path",
+                    "wav",
+                    "wav_path",
+                    "file",
+                }
+                and not os.path.exists(utt_raw)
+            ):
                 continue
             utt = resolve_data_path(utt_raw)
             if spk not in spk_to_utts:

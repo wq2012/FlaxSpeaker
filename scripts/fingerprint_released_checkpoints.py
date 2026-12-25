@@ -111,6 +111,7 @@ def first_step_loss(
     dom_probs: tuple[float, ...] = (0.45, 0.32, 0.23),
     phase_seed: int | None = None,
     aux_prefix_ckpt: str | None = None,
+    exclude_speaker_prefixes: tuple[str, ...] = (),
 ) -> tuple[float, list[int]]:
     """One training step at ``cfg.train.seed``; returns (loss, valid frames of first utts)."""
     loss_type = cfg.train.loss.loss_type
@@ -149,6 +150,7 @@ def first_step_loss(
                 extra_shard_dirs=extra_shard_dirs,
                 diar_shard_dirs=diar_shard_dirs,
                 max_total_shards=max_total_shards,
+                exclude_speaker_prefixes=exclude_speaker_prefixes,
             )
             num_cls = win.num_classes if is_cls else 0
             _, state0 = neural_net.get_speaker_encoder(cfg, num_classes=num_cls)
@@ -473,6 +475,13 @@ def main(
         max_shards_rec = int(ov_dict.get("max_total_shards", 0))
         phase_seed_rec = ov_dict.get("phase_seed")
         aux_prefix_rec = ov_dict.get("aux_prefix_ckpt")
+        excl_raw = ov_dict.get("exclude_speaker_prefixes", ())
+        if isinstance(excl_raw, str):
+            excl_rec = tuple(p.strip() for p in excl_raw.split(",") if p.strip())
+        elif isinstance(excl_raw, (list, tuple)):
+            excl_rec = tuple(str(p).strip() for p in excl_raw if str(p).strip())
+        else:
+            excl_rec = ()
         dom_probs_raw = ov_dict.get("dom_probs")
         dom_probs_rec: tuple[float, ...] = (
             tuple(float(x) for x in dom_probs_raw)
@@ -502,6 +511,7 @@ def main(
                 dom_probs=dom_probs_rec,
                 phase_seed=int(phase_seed_rec) if phase_seed_rec is not None else None,
                 aux_prefix_ckpt=aux_prefix_rec,
+                exclude_speaker_prefixes=excl_rec,
             )
             out[key] = round(loss, 4)
             out[f"{key}_raw"] = round(loss, 6)

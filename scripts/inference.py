@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run end-to-end speaker embedding extraction or speaker verification inference.
 
-All 44 pretrained models are available in the Hugging Face FlaxSpeaker Collection:
+All pretrained models are available in the Hugging Face FlaxSpeaker Collection:
 https://huggingface.co/collections/wq2012/flaxspeaker
 
 Usage:

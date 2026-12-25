@@ -77,22 +77,22 @@ For orientation only: published ECAPA-TDNN systems trained on VoxCeleb2-dev reac
 
 ### Python API (from Hugging Face Hub or Local Directory)
 
-Requires `flaxspeaker >= 0.8.0` (`pip install -U flaxspeaker`).
+Requires `flaxspeaker >= 0.9.0` (`pip install -U flaxspeaker`).
 
 ```python
 from flaxspeaker import load_pretrained
 
 model = load_pretrained("wq2012/univ_lstm_small_ge2e")
 emb = model.extract_embedding("path/to/utterance.flac")
-score = model.verify("path/to/enroll.flac", "path/to/test.flac")
+score = model.verify("path/to/enroll.flac", "path/to/test.flac", calibrate=True)
 print(f"Embedding shape: {emb.shape}, Verification score: {score:.4f}")
 ```
 
-### Command-Line Inference
+### Command-Line Interface
 
 ```bash
-python scripts/inference.py --model_dir wq2012/univ_lstm_small_ge2e \
-    --enroll_audio path/to/enroll.flac --test_audio path/to/test.flac
+flaxspeaker verify --model wq2012/univ_lstm_small_ge2e enroll.wav test.wav
+flaxspeaker diarize --model wq2012/univ_lstm_small_ge2e meeting.wav --rttm out.rttm
 ```
 
 ## Multi-Domain Evaluation Results

@@ -38,6 +38,16 @@ DOMAIN_TRAIN_STATS: dict[str, dict[str, Any]] = {
             "(VoxCeleb1/2 + CN-Celeb1/2 + LibriSpeech 960h + Fisher + AMI + ICSI + CallHome)"
         ),
     },
+    "universal_7corpus_novox1": {
+        "utts": 2359200,
+        "spks": 22929,
+        "safety_margin_steps": 1000,
+        "label": (
+            "7-corpus strict zero-VoxCeleb1 universal + conversational diarization training pool "
+            "(VoxCeleb2-dev + CN-Celeb1/2 + LibriSpeech 960h + Fisher + AMI + ICSI + CallHome; "
+            "all VoxCeleb1 speakers excluded for zero-shot VoxCeleb1-O / E / H evaluation)"
+        ),
+    },
     "librispeech": {
         "utts": 5788,
         "spks": 232,
@@ -304,7 +314,7 @@ def deviations_from_papers(
         if train_epochs_override is not None
         else (num_steps * batch_size) / max(train_utts, 1)
     )
-    if str(train_ds) in ("universal_full", "universal_7corpus_diar"):
+    if str(train_ds) in ("universal_full", "universal_7corpus_diar", "universal_7corpus_novox1"):
         out.append(
             f"**Training regime**: {num_steps:,} gradient steps x {batch_size} utterances "
             f"(~{epochs:.2f} epochs) across {train_spks:,} base speakers ({train_utts:,} clean "
@@ -469,6 +479,15 @@ def build_model_card(
     train_ds = (
         metrics.get("train_dataset", "universal") if isinstance(metrics, dict) else "universal"
     )
+    excl_pfxs = (
+        (metrics.get("step0_phase_overrides") or {}).get("exclude_speaker_prefixes", [])
+        if isinstance(metrics, dict)
+        else []
+    )
+    if str(train_ds) == "universal_7corpus_diar" and any(
+        str(p).startswith("voxceleb1") for p in excl_pfxs
+    ):
+        train_ds = "universal_7corpus_novox1"
     num_steps = (
         int(metrics.get("num_steps", exp_cfg.train.num_steps))
         if isinstance(metrics, dict)
@@ -506,6 +525,12 @@ def build_model_card(
     has_tflite = os.path.exists(
         os.path.join(save_directory, "model_fp32.tflite")
     ) or os.path.exists(os.path.join(save_directory, "model_int8.tflite"))
+    has_onnx = os.path.exists(
+        os.path.join(save_directory, "model_fp32.onnx")
+    ) or os.path.exists(os.path.join(save_directory, "model_int8.onnx"))
+    has_calib = os.path.exists(
+        os.path.join(save_directory, "calibration.json")
+    ) and os.path.exists(os.path.join(save_directory, "cohort_centroids.npz"))
     export_seq = int(exp_cfg.export.sequence_length)
     export_window = export_seq if export_seq > 0 else int(m_cfg.seq_len)
 
@@ -518,6 +543,11 @@ def build_model_card(
         "universal_7corpus_diar": (
             "VoxCeleb1/2 + CN-Celeb1/2 + LibriSpeech 960h + Fisher + AMI + ICSI + CallHome "
             f"(7-corpus universal + conversational diarization flagship, "
+            f"{train_spks:,} speakers, {train_utts:,} clean utterances)"
+        ),
+        "universal_7corpus_novox1": (
+            "VoxCeleb2-dev + CN-Celeb1/2 + LibriSpeech 960h + Fisher + AMI + ICSI + CallHome "
+            "(strictly zero-VoxCeleb1 7-corpus flagship; zero-shot on VoxCeleb1-O / E / H, "
             f"{train_spks:,} speakers, {train_utts:,} clean utterances)"
         ),
         "librispeech": "LibriSpeech only (232 speakers, 5,788 utterances)",
@@ -540,13 +570,20 @@ def build_model_card(
             "state of the art and are only meaningful for *relative* comparisons between "
             "FlaxSpeaker checkpoints trained under the same budget."
         )
-    elif str(train_ds) in ("universal_full", "universal_7corpus_diar"):
-        corpora_str = (
-            "VoxCeleb2-dev, VoxCeleb1-dev, CN-Celeb 1+2, LibriSpeech 960h, "
-            "Fisher, AMI, ICSI, and CallHome (overlap-subtracted conversational turns)"
-            if str(train_ds) == "universal_7corpus_diar"
-            else "VoxCeleb2-dev, VoxCeleb1-dev, CN-Celeb 1+2, and LibriSpeech 960h"
-        )
+    elif str(train_ds) in ("universal_full", "universal_7corpus_diar", "universal_7corpus_novox1"):
+        if str(train_ds) == "universal_7corpus_novox1":
+            corpora_str = (
+                "VoxCeleb2-dev, CN-Celeb 1+2, LibriSpeech 960h, Fisher, AMI, ICSI, and "
+                "CallHome (overlap-subtracted conversational turns; strictly excluding all "
+                "VoxCeleb1 speakers for zero-shot VoxCeleb1-O / E / H evaluation)"
+            )
+        elif str(train_ds) == "universal_7corpus_diar":
+            corpora_str = (
+                "VoxCeleb2-dev, VoxCeleb1-dev, CN-Celeb 1+2, LibriSpeech 960h, "
+                "Fisher, AMI, ICSI, and CallHome (overlap-subtracted conversational turns)"
+            )
+        else:
+            corpora_str = "VoxCeleb2-dev, VoxCeleb1-dev, CN-Celeb 1+2, and LibriSpeech 960h"
         disclaimer_tail = (
             "> The original papers were run on Google-internal infrastructure and data; "
             f"this checkpoint is a **full-data open-corpus universal flagship** trained on "
@@ -701,7 +738,7 @@ def build_model_card(
         "",
         *(
             []
-            if str(train_ds) in ("universal_full", "universal_7corpus_diar")
+            if str(train_ds) in ("universal_full", "universal_7corpus_diar", "universal_7corpus_novox1")
             else [SOTA_ANCHOR, ""]
         ),
         "## Model Summary",
@@ -787,30 +824,58 @@ def build_model_card(
             )
         else:
             lines.append("  - No TFLite EER has been measured for this repository.")
+    if has_onnx:
+        lines += [
+            (
+                "- `model_fp32.onnx` / `model_int8.onnx`: true **dynamic-length `(B, T, 80)`** "
+                "ONNX opset-17 exports of the encoder for zero-JAX deployment via "
+                "`flaxspeaker.ONNXSpeakerRunner` (`pip install flaxspeaker[onnx]`)."
+            ),
+        ]
+    if has_calib:
+        lines += [
+            (
+                "- `cohort_centroids.npz` / `calibration.json`: bundled strictly zero-VoxCeleb1 "
+                "multi-domain AS-Norm impostor cohort centroids + pure-NumPy QMF score calibrator "
+                "for out-of-the-box calibrated verification (`model.verify(..., calibrate=True)`)."
+            ),
+        ]
     lines += [
         "",
         "## Quickstart Usage",
         "",
         "### Python API (from Hugging Face Hub or Local Directory)",
         "",
-        "Requires `flaxspeaker >= 0.8.0` (`pip install -U flaxspeaker`).",
+        "Requires `flaxspeaker >= 0.9.0` (`pip install -U flaxspeaker`).",
         "",
         "```python",
         "from flaxspeaker import load_pretrained",
         "",
         f'model = load_pretrained("wq2012/{model_id}")',
         'emb = model.extract_embedding("path/to/utterance.flac")',
-        'score = model.verify("path/to/enroll.flac", "path/to/test.flac")',
+        'score = model.verify("path/to/enroll.flac", "path/to/test.flac", calibrate=True)',
         'print(f"Embedding shape: {emb.shape}, Verification score: {score:.4f}")',
         "```",
         "",
-        "### Command-Line Inference",
+        "### Command-Line Interface",
         "",
         "```bash",
-        f"python scripts/inference.py --model_dir wq2012/{model_id} \\",
-        "    --enroll_audio path/to/enroll.flac --test_audio path/to/test.flac",
+        f"flaxspeaker verify --model wq2012/{model_id} enroll.wav test.wav",
+        f"flaxspeaker diarize --model wq2012/{model_id} meeting.wav --rttm out.rttm",
         "```",
     ]
+    if has_onnx:
+        lines += [
+            "",
+            "### Zero-JAX ONNX Runtime Deployment",
+            "",
+            "```python",
+            "from flaxspeaker.onnx_runtime import ONNXSpeakerRunner",
+            "",
+            'runner = ONNXSpeakerRunner("model_int8.onnx")  # or model_fp32.onnx',
+            'score = runner.verify("path/to/enroll.wav", "path/to/test.wav")',
+            "```",
+        ]
     if isinstance(metrics, dict):
         off_eval = metrics.get("official_benchmarks", {})
         if isinstance(off_eval, dict) and off_eval:
@@ -822,12 +887,26 @@ def build_model_card(
                 "AS-Norm + QMF EER (%) | minDCF@0.01 | ROC-AUC |",
                 "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
             ]
+            oeh_prots = (
+                (off_eval.get("voxceleb1_o_e_h") or {}).get("protocols", {})
+                if isinstance(off_eval.get("voxceleb1_o_e_h"), dict)
+                else {}
+            )
             for b_label, b_key in [
                 ("VoxCeleb1-O (`veri_test2.txt`, 40 spks)", "voxceleb1_o"),
+                ("VoxCeleb1-E (`list_test_all2.txt`, 1,251 spks)", "voxceleb1_e"),
+                ("VoxCeleb1-H (`list_test_hard2.txt`, 1,190 spks)", "voxceleb1_h"),
                 ("CN-Celeb-E (`eval/lists/trials.lst`, 200 spks)", "cnceleb_e"),
                 ("LibriSpeech `test-clean` (40 spks)", "librispeech_test_clean"),
             ]:
                 b_m = off_eval.get(b_key)
+                if b_m is None and b_key in oeh_prots:
+                    oeh_entry = oeh_prots[b_key]
+                    if isinstance(oeh_entry, dict) and isinstance(oeh_entry.get("raw"), dict):
+                        b_m = dict(oeh_entry["raw"])
+                        b_m["num_trials"] = oeh_entry.get("num_trials", 0)
+                        if isinstance(oeh_entry.get("as_norm"), dict):
+                            b_m["as_norm"] = oeh_entry["as_norm"]
                 if isinstance(b_m, dict) and "eer_percent" in b_m:
                     asn_s = (
                         f"**{b_m['as_norm']['eer_percent']:.2f}%**"
@@ -1019,6 +1098,7 @@ def build_model_card(
             if vox_sub and str(train_ds) not in (
                 "universal_full",
                 "universal_7corpus_diar",
+                "universal_7corpus_novox1",
             ):
                 asn_v_col = (
                     f" **{vox_sub['as_norm']['eer_percent']:.2f}%** |"

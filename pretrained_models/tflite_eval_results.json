@@ -1,7 +1,7 @@
 {
-  "timestamp_utc": "2026-11-24T12:34:52.992978+00:00",
+  "timestamp_utc": "2026-12-25T17:34:27.136357+00:00",
   "window_frames": 180,
-  "num_models": 15,
+  "num_models": 17,
   "models": {
     "univ_ecapa_tdnn_small_ge2e": {
       "window_frames": 180,
@@ -881,6 +881,64 @@
       "num_unique_utterances": 4708,
       "latency_ms_fp32_mean_50runs": 858.25,
       "latency_ms_int8_mean_50runs": 799.61
+    },
+    "univ_full_eres2conformer_base_diar": {
+      "window_frames": 180,
+      "primary_domain": "voxceleb1_o",
+      "protocol": "VoxCeleb1-O official (37,611 trials, 180-frame center crop)",
+      "eer_percent": 2.7332,
+      "eer_ci95_fp32": [
+        2.55,
+        2.88
+      ],
+      "min_dcf_001": 0.3155,
+      "eer_percent_int8": 2.7439,
+      "eer_ci95_int8": [
+        2.59,
+        2.91
+      ],
+      "min_dcf_001_int8": 0.308,
+      "jax_full_seq_eer_percent": 1.1167,
+      "cos_fp32_int8_mean": 0.999403,
+      "cos_fp32_int8_min": 0.998442,
+      "cos_flax_fp32_mean": 1.0,
+      "cos_flax_int8_mean": 0.999392,
+      "fp32_size_kb": 28598.96,
+      "int8_size_kb": 7697.09,
+      "fp32_size_bytes": 29285340,
+      "int8_size_bytes": 7881824,
+      "num_unique_utterances": 4708,
+      "latency_ms_fp32_mean_50runs": 76.35,
+      "latency_ms_int8_mean_50runs": 80.37
+    },
+    "univ_full_eres2conformer_xl_vox2_diar": {
+      "window_frames": 180,
+      "primary_domain": "voxceleb1_o",
+      "protocol": "VoxCeleb1-O official (37,611 trials, 180-frame center crop)",
+      "eer_percent": 2.2015,
+      "eer_ci95_fp32": [
+        2.05,
+        2.35
+      ],
+      "min_dcf_001": 0.2614,
+      "eer_percent_int8": 2.1589,
+      "eer_ci95_int8": [
+        2.02,
+        2.32
+      ],
+      "min_dcf_001_int8": 0.2629,
+      "jax_full_seq_eer_percent": 0.8668,
+      "cos_fp32_int8_mean": 0.999269,
+      "cos_fp32_int8_min": 0.99711,
+      "cos_flax_fp32_mean": 1.0,
+      "cos_flax_int8_mean": 0.999396,
+      "fp32_size_kb": 251918.89,
+      "int8_size_kb": 64726.48,
+      "fp32_size_bytes": 257964948,
+      "int8_size_bytes": 66279912,
+      "num_unique_utterances": 4708,
+      "latency_ms_fp32_mean_50runs": 851.87,
+      "latency_ms_int8_mean_50runs": 795.14
     }
   }
 }

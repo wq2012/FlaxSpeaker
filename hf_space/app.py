@@ -26,6 +26,7 @@ import numpy as np
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(THIS_DIR)
 try:  # pip-installed `flaxspeaker` (Hugging Face Space)
+    from flaxspeaker import diarization
     from flaxspeaker import evaluation
     from flaxspeaker import feature_extraction
     from flaxspeaker import hf_compat
@@ -33,6 +34,7 @@ try:  # pip-installed `flaxspeaker` (Hugging Face Space)
 except ImportError:  # local development from the repository checkout
     if REPO_ROOT not in sys.path:
         sys.path.insert(0, REPO_ROOT)
+    from flaxspeaker import diarization  # noqa: E402
     from flaxspeaker import evaluation  # noqa: E402
     from flaxspeaker import feature_extraction  # noqa: E402
     from flaxspeaker import hf_compat  # noqa: E402
@@ -464,6 +466,66 @@ def verify_pair(
     return verdict, details, fig
 
 
+def diarize_recording(
+    audio_path: Optional[str],
+    model_name: str,
+    num_speakers: int = 0,
+    min_speakers: int = 2,
+    max_speakers: int = 8,
+    window_sec: float = 1.5,
+    step_sec: float = 0.75,
+) -> tuple[str, str, Optional[Figure]]:
+    """Runs end-to-end speaker diarization and returns (summary, RTTM, timeline figure)."""
+    if not audio_path:
+        return "Please upload or record a multi-speaker audio clip.", "", None
+    t0 = time.time()
+    model = get_model(model_name)
+    cfg = diarization.DiarizationConfig(
+        window_sec=float(window_sec),
+        step_sec=float(step_sec),
+        num_speakers=int(num_speakers) if int(num_speakers) > 0 else None,
+        min_speakers=max(1, int(min_speakers)),
+        max_speakers=max(2, int(max_speakers)),
+    )
+    rec_id = os.path.splitext(os.path.basename(audio_path))[0] or "recording"
+    segs = model.diarize(audio_path, config=cfg, recording_id=rec_id)
+    rttm_text = diarization.format_rttm(segs)
+    elapsed_ms = (time.time() - t0) * 1000.0
+    speakers = sorted({s.speaker for s in segs})
+    total_speech = sum(s.duration_sec for s in segs)
+    summary = (
+        f"Detected {len(speakers)} speaker(s), {len(segs)} turns, "
+        f"{total_speech:.1f} s speech in {elapsed_ms:.0f} ms ({model_name})"
+    )
+
+    fig = Figure(figsize=(10.5, 2.8), dpi=110)
+    ax = fig.add_subplot(111)
+    palette = [
+        "#2563EB", "#DC2626", "#16A34A", "#D97706",
+        "#7C3AED", "#0891B2", "#DB2777", "#4B5563",
+    ]
+    spk_to_y = {spk: i for i, spk in enumerate(speakers)}
+    for seg in segs:
+        y = spk_to_y[seg.speaker]
+        ax.barh(
+            y,
+            seg.duration_sec,
+            left=seg.start_sec,
+            height=0.62,
+            color=palette[y % len(palette)],
+            alpha=0.88,
+            edgecolor="white",
+            linewidth=0.5,
+        )
+    ax.set_yticks(list(range(len(speakers))))
+    ax.set_yticklabels(speakers)
+    ax.set_xlabel("Time (s)")
+    ax.set_title(f"Speaker Diarization Timeline — {model_name}")
+    ax.grid(axis="x", linestyle="--", alpha=0.35)
+    fig.tight_layout()
+    return summary, rttm_text, fig
+
+
 def build_demo() -> Any:
     if gr is None:
         raise ImportError("gradio is required to build the web UI (`pip install flaxspeaker[demo]`).")
@@ -496,7 +558,7 @@ def build_demo() -> Any:
 
     with gr.Blocks(title="FlaxSpeaker — Universal Speaker Recognition") as demo:
         gr.Markdown(
-            "# FlaxSpeaker (`v0.8.0`) — Universal & Diarization Multi-Domain Speaker Verification\n"
+            "# FlaxSpeaker (`v0.9.0`) — Universal, Diarization & Edge Speaker Verification\n"
             "> **Disclaimer**: **This is not an officially supported Google product.** "
             "FlaxSpeaker is a from-scratch JAX/Flax re-implementation (using only the published "
             "papers, no proprietary code) of "
@@ -504,143 +566,213 @@ def build_demo() -> Any:
             "[Dr-Vectors (`arXiv:2104.01989`)](https://arxiv.org/abs/2104.01989), "
             "[ATP pooling (`arXiv:2202.12163`)](https://arxiv.org/abs/2202.12163), and "
             "[PFAS (`arXiv:2203.05642`)](https://arxiv.org/abs/2203.05642), together with "
-            "`SimAM-ERes2Conformer` (`XL`, `V2-Large`, `Large`) + `Context-ATP` (`catp`), "
+            "`SimAM-ERes2Conformer` (`Base-7.25M`, `Large`, `V2-Large`, `XL`) + `Context-ATP` (`catp`), "
             "`Hybrid-PFAS`, Sub-Center ArcFace (`K=3`) + `Inter-TopK`, "
             "SE-ResNet-34, ECAPA-TDNN, Conformer, and Mamba encoders.\n\n"
-            "> **Two-Tier Model Zoo (`59` Pretrained Models)**:\n"
-            "> 1. **Tier 2 — Full-Data Universal & Diarization Flagships (`univ_full_*`, 15 models)**: "
-            "`SimAM-ERes2Conformer-XL-Diar-Adapt` (`64.38M`, **`0.39%`** VoxCeleb1-O QMF / `0.47%` raw, "
-            "**`0.93%` / `1.31%`** Fisher SV, **`4.51%`** 4-corpus diarization SV), "
-            "`SimAM-ERes2Conformer-XL` (`64.38M`, `0.40%` VoxCeleb1-O QMF / `0.44%` raw), "
+            "> **Two-Tier Model Zoo (`61` Pretrained Models)**:\n"
+            "> 1. **Tier 2 — Full-Data Universal, Diarization & Strict Zero-Vox1 Flagships "
+            "(`univ_full_*`, 17 models)**: "
+            "`SimAM-ERes2Conformer-XL-Diar-Adapt` (`64.38M`, **`0.39%`** VoxCeleb1-O QMF / "
+            "`0.47%` raw / `0.49%` Dynamic ONNX INT8, **`2.12%`** 4-corpus NIST DER, "
+            "**`4.51%`** diarization SV), "
+            "`SimAM-ERes2Conformer-XL-Vox2-Diar` (`64.38M`, strict zero-Vox1: "
+            "**`0.74%` Vox1-O QMF / `0.97%` Vox1-E / `1.76%` Vox1-H**, "
+            "**`6.26%`** CN-Celeb-E Multi-Enroll, **`2.72%`** 4-corpus NIST DER), "
+            "`SimAM-ERes2Conformer-Base-Diar` (`7.25M` compact edge/diarization flagship, "
+            "strict zero-Vox1: **`0.96%` Vox1-O QMF / `1.28%` Vox1-E / `2.30%` Vox1-H**, "
+            "**`1.14%`** `8.2 MB` Dynamic ONNX INT8, **`3.22%`** 4-corpus NIST DER), "
             "`SimAM-ERes2Conformer-XL-Diar-PFAS` (`77.05M`, **`3.93%`** 4-corpus diarization SV / "
             "**`1.15%`** Fisher WS), "
-            "`SimAM-ERes2Conformer-XL-Diar` (`64.38M`, `0.52%` VoxCeleb1-O / `0.92%` Fisher SV), "
-            "`SimAM-ERes2Conformer-V2-Diar` (`36.32M`, `0.62%` VoxCeleb1-O / `0.97%` Fisher SV), "
+            "`SimAM-ERes2Conformer-XL` (`64.38M`, `0.40%` VoxCeleb1-O QMF / "
+            "**`0.44%`** Dynamic ONNX FP32), "
             "`SimAM-ERes2Conformer-V2-PFAS` (`46.47M`, **`5.82%`** CN-Celeb-E Multi-Enroll), "
-            "`SimAM-ERes2Conformer-XL-PFAS` (`77.05M`), `SE-ResNet-34` (`24.55M`), "
-            "`Conformer-Large` (`22.01M`), and `ECAPA-TDNN-c1024` (`14.86M`) "
-            "trained from scratch across up to `24,110` physical speakers (`72,330` speed-perturbed classes, "
-            "`2,481,542` clean utterances / `7,435,874` MUSAN + RIR + speed-augmented items across "
-            "VoxCeleb1/2, CN-Celeb1/2, LibriSpeech-960h, Fisher, AMI, ICSI, and CallHome).\n"
+            "and `V2-Diar`, `XL-Diar`, `XL-PFAS`, `SE-ResNet-34`, `Conformer-Large`, "
+            "`ECAPA-TDNN-c1024`.\n"
             "> 2. **Tier 1 — Controlled Multi-Domain Benchmark (`univ_*`, `ls_*`, `cn_*`, `vox_*`, "
             "44 models)**: trained on fixed bounded subsets (`<= 381` speakers, `<= 9,447` clean "
             "utterances) for controlled architectural, pooling, and loss ablations.\n\n"
             "Every verdict below runs real full-utterance JAX inference on your uploaded audio; "
             "the default decision threshold is read directly from the selected checkpoint's "
             "`eval_results.json` operating point (`1-utt` for single enrollment, `3-utt` for "
-            "multi-utterance enrollment).\n\n"
+            "multi-utterance enrollment). Use the **Speaker Diarization** tab for end-to-end "
+            "speaker timeline & NIST RTTM output.\n\n"
             "**Links**: "
-            "[Hugging Face Collection (59 Pretrained Models)]"
+            "[Hugging Face Collection (61 Pretrained Models)]"
             "(https://huggingface.co/collections/wq2012/flaxspeaker) | "
             "[GitHub Repository (`wq2012/FlaxSpeaker`)](https://github.com/wq2012/FlaxSpeaker) | "
             "[PyPI (`flaxspeaker`)](https://pypi.org/project/flaxspeaker/)"
         )
-        with gr.Row():
-            with gr.Column(scale=1):
-                enroll_input = gr.Audio(
-                    sources=["upload", "microphone"],
-                    type="filepath",
-                    label="Enrollment Utterance 1 (Required)",
-                )
-                with gr.Accordion(
-                    "Multi-Utterance Enrollment (Optional Utterances 2 & 3 for Centroid / PFAS)",
-                    open=False,
-                ):
-                    enroll_input_2 = gr.Audio(
-                        sources=["upload", "microphone"],
-                        type="filepath",
-                        label="Enrollment Utterance 2 (Optional)",
-                    )
-                    enroll_input_3 = gr.Audio(
-                        sources=["upload", "microphone"],
-                        type="filepath",
-                        label="Enrollment Utterance 3 (Optional)",
-                    )
-                test_input = gr.Audio(
-                    sources=["upload", "microphone"],
-                    type="filepath",
-                    label="Test Utterance",
-                )
-                model_dropdown = gr.Dropdown(
-                    choices=models,
-                    value=default_model,
-                    label=f"Pretrained FlaxSpeaker Model ({len(models)} Checkpoints)",
-                )
-                auto_threshold_checkbox = gr.Checkbox(
-                    value=True,
-                    label=(
-                        "Use the model's own EER operating point for the enrollment count "
-                        "(1-utt / 3-utt; overrides the slider)"
-                    ),
-                )
-                threshold_slider = gr.Slider(
-                    minimum=-0.2,
-                    maximum=1.0,
-                    value=default_threshold,
-                    step=0.005,
-                    label=(
-                        f"Manual Decision Threshold (cosine score; this model's pooled "
-                        f"1-utt EER operating point is {default_threshold:.3f})"
-                    ),
-                )
+        with gr.Tabs():
+            with gr.Tab("Speaker Verification (1-Utt & Multi-Enroll)"):
                 with gr.Row():
-                    vad_checkbox = gr.Checkbox(
-                        value=True, label="Enable frame-level energy VAD"
+                    with gr.Column(scale=1):
+                        enroll_input = gr.Audio(
+                            sources=["upload", "microphone"],
+                            type="filepath",
+                            label="Enrollment Utterance 1 (Required)",
+                        )
+                        with gr.Accordion(
+                            "Multi-Utterance Enrollment (Optional Utterances 2 & 3 for Centroid / PFAS)",
+                            open=False,
+                        ):
+                            enroll_input_2 = gr.Audio(
+                                sources=["upload", "microphone"],
+                                type="filepath",
+                                label="Enrollment Utterance 2 (Optional)",
+                            )
+                            enroll_input_3 = gr.Audio(
+                                sources=["upload", "microphone"],
+                                type="filepath",
+                                label="Enrollment Utterance 3 (Optional)",
+                            )
+                        test_input = gr.Audio(
+                            sources=["upload", "microphone"],
+                            type="filepath",
+                            label="Test Utterance",
+                        )
+                        model_dropdown = gr.Dropdown(
+                            choices=models,
+                            value=default_model,
+                            label=f"Pretrained FlaxSpeaker Model ({len(models)} Checkpoints)",
+                        )
+                        auto_threshold_checkbox = gr.Checkbox(
+                            value=True,
+                            label=(
+                                "Use the model's own EER operating point for the enrollment count "
+                                "(1-utt / 3-utt; overrides the slider)"
+                            ),
+                        )
+                        threshold_slider = gr.Slider(
+                            minimum=-0.2,
+                            maximum=1.0,
+                            value=default_threshold,
+                            step=0.005,
+                            label=(
+                                f"Manual Decision Threshold (cosine score; this model's pooled "
+                                f"1-utt EER operating point is {default_threshold:.3f})"
+                            ),
+                        )
+                        with gr.Row():
+                            vad_checkbox = gr.Checkbox(
+                                value=True, label="Enable frame-level energy VAD"
+                            )
+                        vad_margin_slider = gr.Slider(
+                            minimum=1.0,
+                            maximum=12.0,
+                            value=4.5,
+                            step=0.5,
+                            label="VAD SNR margin above adaptive noise floor (dB) [--vad_snr_margin_db]",
+                        )
+                        vad_top_db_slider = gr.Slider(
+                            minimum=10.0,
+                            maximum=60.0,
+                            value=26.0,
+                            step=1.0,
+                            label="VAD dynamic-range threshold below peak energy (dB) [--vad_top_db]",
+                        )
+                        verify_btn = gr.Button("Run Speaker Verification", variant="primary")
+                    with gr.Column(scale=1):
+                        verdict_box = gr.Textbox(
+                            label="Verification Decision", interactive=False
+                        )
+                        details_json = gr.JSON(label="Detailed Verification Telemetry")
+                diag_plot = gr.Plot(
+                    label="Waveform + VAD Gate, Log-Mel Spectrograms (Post-VAD) & Speaker Embedding Profile"
+                )
+
+                all_inputs = [
+                    enroll_input,
+                    test_input,
+                    model_dropdown,
+                    threshold_slider,
+                    enroll_input_2,
+                    enroll_input_3,
+                    vad_checkbox,
+                    vad_margin_slider,
+                    vad_top_db_slider,
+                    auto_threshold_checkbox,
+                ]
+                model_dropdown.change(
+                    fn=threshold_slider_update,
+                    inputs=[model_dropdown],
+                    outputs=[threshold_slider],
+                )
+                verify_btn.click(
+                    fn=verify_pair,
+                    inputs=all_inputs,
+                    outputs=[verdict_box, details_json, diag_plot],
+                )
+
+                if example_rows:
+                    gr.Examples(
+                        examples=example_rows,
+                        inputs=all_inputs,
+                        outputs=[verdict_box, details_json, diag_plot],
+                        fn=verify_pair,
+                        cache_examples=False,
+                        label="Curated Multi-Domain Examples (LibriSpeech EN, CN-Celeb2 ZH, VoxCeleb1 EN)",
                     )
-                vad_margin_slider = gr.Slider(
-                    minimum=1.0,
-                    maximum=12.0,
-                    value=4.5,
-                    step=0.5,
-                    label="VAD SNR margin above adaptive noise floor (dB) [--vad_snr_margin_db]",
-                )
-                vad_top_db_slider = gr.Slider(
-                    minimum=10.0,
-                    maximum=60.0,
-                    value=26.0,
-                    step=1.0,
-                    label="VAD dynamic-range threshold below peak energy (dB) [--vad_top_db]",
-                )
-                verify_btn = gr.Button("Run Speaker Verification", variant="primary")
-            with gr.Column(scale=1):
-                verdict_box = gr.Textbox(
-                    label="Verification Decision", interactive=False
-                )
-                details_json = gr.JSON(label="Detailed Verification Telemetry")
-        diag_plot = gr.Plot(
-            label="Waveform + VAD Gate, Log-Mel Spectrograms (Post-VAD) & Speaker Embedding Profile"
-        )
 
-        all_inputs = [
-            enroll_input,
-            test_input,
-            model_dropdown,
-            threshold_slider,
-            enroll_input_2,
-            enroll_input_3,
-            vad_checkbox,
-            vad_margin_slider,
-            vad_top_db_slider,
-            auto_threshold_checkbox,
-        ]
-        model_dropdown.change(
-            fn=threshold_slider_update, inputs=[model_dropdown], outputs=[threshold_slider]
-        )
-        verify_btn.click(
-            fn=verify_pair,
-            inputs=all_inputs,
-            outputs=[verdict_box, details_json, diag_plot],
-        )
-
-        if example_rows:
-            gr.Examples(
-                examples=example_rows,
-                inputs=all_inputs,
-                outputs=[verdict_box, details_json, diag_plot],
-                fn=verify_pair,
-                cache_examples=False,
-                label="Curated Multi-Domain Examples (LibriSpeech EN, CN-Celeb2 ZH, VoxCeleb1 EN)",
-            )
+            with gr.Tab("Speaker Diarization (Timeline & NIST RTTM)"):
+                with gr.Row():
+                    with gr.Column(scale=1):
+                        diar_audio = gr.Audio(
+                            sources=["upload", "microphone"],
+                            type="filepath",
+                            label="Multi-Speaker Audio Recording",
+                        )
+                        diar_model_dd = gr.Dropdown(
+                            choices=models,
+                            value=default_model,
+                            label="Diarization Embedding Model",
+                        )
+                        with gr.Row():
+                            diar_num_spk = gr.Number(
+                                value=0,
+                                precision=0,
+                                label="Exact # Speakers (0 = Auto-K)",
+                            )
+                            diar_min_spk = gr.Number(
+                                value=2, precision=0, label="Min Speakers"
+                            )
+                            diar_max_spk = gr.Number(
+                                value=8, precision=0, label="Max Speakers"
+                            )
+                        with gr.Row():
+                            diar_win = gr.Slider(
+                                minimum=0.8,
+                                maximum=3.0,
+                                value=1.5,
+                                step=0.1,
+                                label="Window (s)",
+                            )
+                            diar_step = gr.Slider(
+                                minimum=0.25,
+                                maximum=1.5,
+                                value=0.75,
+                                step=0.05,
+                                label="Step (s)",
+                            )
+                        diar_btn = gr.Button("Run Speaker Diarization", variant="primary")
+                    with gr.Column(scale=1):
+                        diar_summary = gr.Textbox(
+                            label="Diarization Summary", interactive=False
+                        )
+                        diar_rttm = gr.Code(label="NIST RTTM Output", language="markdown")
+                diar_plot = gr.Plot(label="Speaker Timeline")
+                diar_btn.click(
+                    fn=diarize_recording,
+                    inputs=[
+                        diar_audio,
+                        diar_model_dd,
+                        diar_num_spk,
+                        diar_min_spk,
+                        diar_max_spk,
+                        diar_win,
+                        diar_step,
+                    ],
+                    outputs=[diar_summary, diar_rttm, diar_plot],
+                )
 
     return demo
 

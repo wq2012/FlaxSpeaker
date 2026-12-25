@@ -1,6 +1,6 @@
 {
-  "timestamp_utc": "2026-11-24T12:57:18.689200+00:00",
-  "code_commit": "3db5915+dirty",
+  "timestamp_utc": "2026-12-25T17:02:19.791222+00:00",
+  "code_commit": "1fffaef+dirty",
   "tolerance": 5e-05,
   "description": "Step-0 training loss at the released seed from the released YAML, under fixed seq_len crops (head_fixed) and U(min_seq_len, seq_len) crops (head_variable), compared with eval_results.json initial_loss.",
   "checkpoints": {
@@ -1868,12 +1868,74 @@
       "abs_diff_fixed": 0.0759,
       "abs_diff_variable": 0.0011,
       "match": "variable_approx"
+    },
+    "univ_full_eres2conformer_base_diar": {
+      "train_dataset": "universal_7corpus_diar",
+      "loss_type": "subcenter_arcface",
+      "seed": 42,
+      "seq_len": 220,
+      "min_seq_len": 90,
+      "yaml_variable_length_training": true,
+      "released_initial_loss": 12.3947,
+      "head_fixed": 12.442,
+      "head_fixed_raw": 12.441952,
+      "head_fixed_valid_frames_first4": [
+        220,
+        220,
+        220,
+        220
+      ],
+      "head_fixed_probe_sec": 280.2,
+      "head_variable": 12.3946,
+      "head_variable_raw": 12.394562,
+      "head_variable_valid_frames_first4": [
+        212,
+        138,
+        162,
+        137
+      ],
+      "head_variable_probe_sec": 225.6,
+      "legacy_lambda_used": false,
+      "abs_diff_fixed": 0.0473,
+      "abs_diff_variable": 0.0001,
+      "match": "variable_approx"
+    },
+    "univ_full_eres2conformer_xl_vox2_diar": {
+      "train_dataset": "universal_7corpus_diar",
+      "loss_type": "subcenter_arcface",
+      "seed": 42,
+      "seq_len": 220,
+      "min_seq_len": 90,
+      "yaml_variable_length_training": true,
+      "released_initial_loss": 12.242,
+      "head_fixed": 12.4263,
+      "head_fixed_raw": 12.426251,
+      "head_fixed_valid_frames_first4": [
+        220,
+        220,
+        220,
+        220
+      ],
+      "head_fixed_probe_sec": 455.9,
+      "head_variable": 12.2425,
+      "head_variable_raw": 12.242489,
+      "head_variable_valid_frames_first4": [
+        212,
+        138,
+        162,
+        137
+      ],
+      "head_variable_probe_sec": 562.1,
+      "legacy_lambda_used": false,
+      "abs_diff_fixed": 0.1843,
+      "abs_diff_variable": 0.0005,
+      "match": "variable_approx"
     }
   },
   "histogram": {
     "both_approx": 1,
     "variable": 44,
-    "variable_approx": 14
+    "variable_approx": 16
   },
-  "num_checkpoints": 59
+  "num_checkpoints": 61
 }

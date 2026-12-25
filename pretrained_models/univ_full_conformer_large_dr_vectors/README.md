@@ -73,22 +73,22 @@ This flagship model was trained for **16,000 gradient steps** (warmup `800` step
 
 ### Python API (from Hugging Face Hub or Local Directory)
 
-Requires `flaxspeaker >= 0.8.0` (`pip install -U flaxspeaker`).
+Requires `flaxspeaker >= 0.9.0` (`pip install -U flaxspeaker`).
 
 ```python
 from flaxspeaker import load_pretrained
 
 model = load_pretrained("wq2012/univ_full_conformer_large_dr_vectors")
 emb = model.extract_embedding("path/to/utterance.flac")
-score = model.verify("path/to/enroll.flac", "path/to/test.flac")
+score = model.verify("path/to/enroll.flac", "path/to/test.flac", calibrate=True)
 print(f"Embedding shape: {emb.shape}, Verification score: {score:.4f}")
 ```
 
-### Command-Line Inference
+### Command-Line Interface
 
 ```bash
-python scripts/inference.py --model_dir wq2012/univ_full_conformer_large_dr_vectors \
-    --enroll_audio path/to/enroll.flac --test_audio path/to/test.flac
+flaxspeaker verify --model wq2012/univ_full_conformer_large_dr_vectors enroll.wav test.wav
+flaxspeaker diarize --model wq2012/univ_full_conformer_large_dr_vectors meeting.wav --rttm out.rttm
 ```
 
 ## Official Zero-Shot Speaker Verification Benchmarks

@@ -1979,6 +1979,80 @@
       "num_eval_speakers": 10,
       "protocol": "veri_test2_10spk_subset_2500trials",
       "vad_energy_db_threshold": 26.0
+    },
+    "univ_full_eres2conformer_base_diar": {
+      "eer": 0.008970666968558468,
+      "eer_percent": 0.8971,
+      "eer_ci95_low_percent": 0.449,
+      "eer_ci95_high_percent": 1.2757,
+      "eer_threshold": 0.3217583258456358,
+      "min_dcf_001": 0.0447,
+      "min_dcf_005": 0.0447,
+      "min_dcf_01": 0.0412,
+      "roc_auc": 0.9998,
+      "num_trials": 2500,
+      "num_unique_utterances": 937,
+      "scoring_type": "cosine",
+      "as_norm": {
+        "eer": 0.007852723983650663,
+        "eer_percent": 0.7853,
+        "eer_ci95_low_percent": 0.5046,
+        "eer_ci95_high_percent": 1.374,
+        "eer_threshold": 1.852088848208679,
+        "min_dcf_001": 0.0257,
+        "min_dcf_005": 0.0257,
+        "min_dcf_01": 0.0257,
+        "roc_auc": 0.9998,
+        "top_k": 180
+      },
+      "qmf": {
+        "eer": 0.008276473117873797,
+        "eer_percent": 0.8276,
+        "eer_ci95_low_percent": 0.449,
+        "eer_ci95_high_percent": 1.4723,
+        "eer_threshold": -0.04287309455665955,
+        "min_dcf_001": 0.0285,
+        "min_dcf_005": 0.0285,
+        "min_dcf_01": 0.0285,
+        "roc_auc": 0.9997
+      }
+    },
+    "univ_full_eres2conformer_xl_vox2_diar": {
+      "eer": 0.00308338423826182,
+      "eer_percent": 0.3083,
+      "eer_ci95_low_percent": 0.1542,
+      "eer_ci95_high_percent": 0.7438,
+      "eer_threshold": 0.31090788027404415,
+      "min_dcf_001": 0.0184,
+      "min_dcf_005": 0.0184,
+      "min_dcf_01": 0.0184,
+      "roc_auc": 0.9999,
+      "num_trials": 2500,
+      "num_unique_utterances": 937,
+      "scoring_type": "cosine",
+      "as_norm": {
+        "eer": 0.0018211778653578197,
+        "eer_percent": 0.1821,
+        "eer_ci95_low_percent": 0.0559,
+        "eer_ci95_high_percent": 0.6455,
+        "eer_threshold": 2.763407062908769,
+        "min_dcf_001": 0.019,
+        "min_dcf_005": 0.019,
+        "min_dcf_01": 0.0149,
+        "roc_auc": 0.9999,
+        "top_k": 180
+      },
+      "qmf": {
+        "eer": 0.002100663611584757,
+        "eer_percent": 0.2101,
+        "eer_ci95_low_percent": 0.0559,
+        "eer_ci95_high_percent": 0.6455,
+        "eer_threshold": 0.6380281291911789,
+        "min_dcf_001": 0.0101,
+        "min_dcf_005": 0.0101,
+        "min_dcf_01": 0.0101,
+        "roc_auc": 0.9999
+      }
     }
   },
   "num_models": 55

@@ -21,7 +21,6 @@ from flax import linen as nn
 from flax.training import train_state
 import jax
 import jax.numpy as jnp
-import matplotlib.pyplot as plt
 import numpy as np
 import optax
 
@@ -1972,6 +1971,8 @@ def run_lmft_stage(
 
 def visualize_losses(losses_list: list[float], output_path: Optional[str] = None) -> None:
     """Plot training loss curve."""
+    import matplotlib.pyplot as plt  # pylint: disable=import-outside-toplevel
+
     plt.figure(figsize=(7, 4))
     plt.plot([float(x) for x in losses_list])
     plt.xlabel("step")

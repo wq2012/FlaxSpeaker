@@ -1,0 +1,29 @@
+{
+  "as_norm_top_k": 200,
+  "has_cohort": true,
+  "calibrated_threshold": -0.36677374847062527,
+  "raw_threshold": 0.26542743668051116,
+  "qmf": {
+    "c_reg": 1.0,
+    "coef": [
+      0.9842419516715218,
+      -0.78454440147649,
+      -0.6224489526400985,
+      0.16209544883642404,
+      0.9788774614034202,
+      1.0287481754622532,
+      0.2295712391501627
+    ],
+    "intercept": 6.226059291280465,
+    "use_frames": true,
+    "use_norms": false,
+    "use_cohort_mean": true,
+    "use_cohort_std": true
+  },
+  "metadata": {
+    "cohort_speakers": 1800,
+    "strictly_zero_vox1_cohort": true,
+    "qmf_val_trials": 2000,
+    "qmf_val_strictly_zero_vox1": true
+  }
+}

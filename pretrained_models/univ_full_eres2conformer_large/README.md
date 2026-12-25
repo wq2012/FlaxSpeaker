@@ -70,27 +70,28 @@ This flagship model was trained for **93,000 gradient steps** (warmup `2000` ste
 - `eval_results.json`: multi-domain evaluation metrics (1-utt & 3-utt EER, minDCF, ROC-AUC, 95% bootstrap CIs, VoxCeleb1-O 10-speaker subset)
 - `model_fp32.tflite` / `model_int8.tflite`: `jax2tf` exports of the **encoder only** with a **fixed, unmasked 180-frame (1.8 s) input window** `[1, 180, 80]` -> `[1, 256]`. All EERs in the main tables below come from full-sequence masked JAX inference (up to 3000 frames / 30 s); the TFLite models see a centre crop and the reported cosine fidelity (>= 0.9999 vs. JAX) was measured on 180-frame inputs.
   - Measured 180-frame TFLite 1-utt EER (VoxCeleb1-O official (37,611 trials, 180-frame center crop)): FP32 **2.38%**, INT8 **2.41%**, mean `cos(FP32, INT8)` = `0.999707` (vs. full-sequence masked JAX: `0.84%`)
+- `cohort_centroids.npz` / `calibration.json`: bundled strictly zero-VoxCeleb1 multi-domain AS-Norm impostor cohort centroids + pure-NumPy QMF score calibrator for out-of-the-box calibrated verification (`model.verify(..., calibrate=True)`).
 
 ## Quickstart Usage
 
 ### Python API (from Hugging Face Hub or Local Directory)
 
-Requires `flaxspeaker >= 0.8.0` (`pip install -U flaxspeaker`).
+Requires `flaxspeaker >= 0.9.0` (`pip install -U flaxspeaker`).
 
 ```python
 from flaxspeaker import load_pretrained
 
 model = load_pretrained("wq2012/univ_full_eres2conformer_large")
 emb = model.extract_embedding("path/to/utterance.flac")
-score = model.verify("path/to/enroll.flac", "path/to/test.flac")
+score = model.verify("path/to/enroll.flac", "path/to/test.flac", calibrate=True)
 print(f"Embedding shape: {emb.shape}, Verification score: {score:.4f}")
 ```
 
-### Command-Line Inference
+### Command-Line Interface
 
 ```bash
-python scripts/inference.py --model_dir wq2012/univ_full_eres2conformer_large \
-    --enroll_audio path/to/enroll.flac --test_audio path/to/test.flac
+flaxspeaker verify --model wq2012/univ_full_eres2conformer_large enroll.wav test.wav
+flaxspeaker diarize --model wq2012/univ_full_eres2conformer_large meeting.wav --rttm out.rttm
 ```
 
 ## Official Zero-Shot Speaker Verification Benchmarks

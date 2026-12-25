@@ -1,0 +1,84 @@
+{
+  "num_utterances": 145160,
+  "cohort_speakers": 1800,
+  "as_norm_top_k": 300,
+  "strictly_zero_vox1": true,
+  "elapsed_sec": 323.6,
+  "protocols": {
+    "voxceleb1_o": {
+      "num_trials": 37611,
+      "raw": {
+        "eer": 0.00872085324404077,
+        "eer_percent": 0.8721,
+        "eer_ci95_low_percent": 0.7764,
+        "eer_ci95_high_percent": 0.9626,
+        "eer_threshold": 0.3730129897594452,
+        "min_dcf_001": 0.091,
+        "min_dcf_005": 0.0578,
+        "min_dcf_01": 0.0427,
+        "roc_auc": 0.9997
+      },
+      "as_norm": {
+        "eer": 0.008587908459563733,
+        "eer_percent": 0.8588,
+        "eer_ci95_low_percent": 0.7643,
+        "eer_ci95_high_percent": 0.9518,
+        "eer_threshold": 4.193578243255615,
+        "min_dcf_001": 0.1079,
+        "min_dcf_005": 0.0604,
+        "min_dcf_01": 0.0447,
+        "roc_auc": 0.9997
+      }
+    },
+    "voxceleb1_e": {
+      "num_trials": 579818,
+      "raw": {
+        "eer": 0.009880686643780147,
+        "eer_percent": 0.9881,
+        "eer_ci95_low_percent": 0.9881,
+        "eer_ci95_high_percent": 0.9881,
+        "eer_threshold": 0.3435918390750885,
+        "min_dcf_001": 0.1167,
+        "min_dcf_005": 0.0636,
+        "min_dcf_01": 0.0481,
+        "roc_auc": 0.9992
+      },
+      "as_norm": {
+        "eer": 0.009697870656381342,
+        "eer_percent": 0.9698,
+        "eer_ci95_low_percent": 0.9698,
+        "eer_ci95_high_percent": 0.9698,
+        "eer_threshold": 3.5663809776306152,
+        "min_dcf_001": 0.1166,
+        "min_dcf_005": 0.0648,
+        "min_dcf_01": 0.0481,
+        "roc_auc": 0.9992
+      }
+    },
+    "voxceleb1_h": {
+      "num_trials": 550894,
+      "raw": {
+        "eer": 0.017580514701071387,
+        "eer_percent": 1.7581,
+        "eer_ci95_low_percent": 1.7581,
+        "eer_ci95_high_percent": 1.7581,
+        "eer_threshold": 0.3887331783771515,
+        "min_dcf_001": 0.1728,
+        "min_dcf_005": 0.1038,
+        "min_dcf_01": 0.0802,
+        "roc_auc": 0.998
+      },
+      "as_norm": {
+        "eer": 0.017850983891972504,
+        "eer_percent": 1.7851,
+        "eer_ci95_low_percent": 1.7851,
+        "eer_ci95_high_percent": 1.7851,
+        "eer_threshold": 4.452524662017822,
+        "min_dcf_001": 0.188,
+        "min_dcf_005": 0.1097,
+        "min_dcf_01": 0.0831,
+        "roc_auc": 0.9979
+      }
+    }
+  }
+}

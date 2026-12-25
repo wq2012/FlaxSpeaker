@@ -20,7 +20,11 @@ from flax.training import train_state
 import jax
 import jax.numpy as jnp
 import numpy as np
-from sklearn import metrics as sk_metrics
+
+try:
+    from sklearn import metrics as _sk_metrics
+except ImportError:
+    _sk_metrics = None
 
 from flaxspeaker import configs
 from flaxspeaker import dataset
@@ -173,13 +177,33 @@ def compute_eer(
     return eer, eer_threshold
 
 
+def _roc_curve_impl(
+    y_true: np.ndarray, y_score: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    if _sk_metrics is not None:
+        return _sk_metrics.roc_curve(y_true, y_score, pos_label=1)
+    order = np.argsort(-y_score, kind="mergesort")
+    y_sorted = y_true[order]
+    s_sorted = y_score[order]
+    distinct = np.where(np.diff(s_sorted) != 0)[0]
+    thr_idx = np.r_[distinct, y_sorted.size - 1]
+    tps = np.cumsum(y_sorted == 1)[thr_idx].astype(np.float64)
+    fps = (1 + thr_idx - tps).astype(np.float64)
+    n_pos = max(1.0, float(tps[-1]))
+    n_neg = max(1.0, float(fps[-1]))
+    fpr = np.r_[0.0, fps / n_neg]
+    tpr = np.r_[0.0, tps / n_pos]
+    thresholds = np.r_[np.inf, s_sorted[thr_idx]]
+    return fpr, tpr, thresholds
+
+
 def compute_eer_exact(
     labels: Sequence[int],
     scores: Sequence[float],
 ) -> tuple[float, float]:
     """Compute exact Equal Error Rate (EER) and threshold using ROC curve."""
     y_true, y_score = _validate_binary_labels(labels, scores)
-    fpr, tpr, thresholds = sk_metrics.roc_curve(y_true, y_score, pos_label=1)
+    fpr, tpr, thresholds = _roc_curve_impl(y_true, y_score)
     fnr = 1.0 - tpr
     idx = int(np.nanargmin(np.abs(fnr - fpr)))
     eer = float(0.5 * (fpr[idx] + fnr[idx]))
@@ -200,7 +224,7 @@ def compute_min_dcf(
     normalized by `min(C_miss * P_target, C_fa * (1 - P_target))`.
     """
     y_true, y_score = _validate_binary_labels(labels, scores)
-    fpr, tpr, _ = sk_metrics.roc_curve(y_true, y_score, pos_label=1)
+    fpr, tpr, _ = _roc_curve_impl(y_true, y_score)
     fnr = 1.0 - tpr
     c_det = c_miss * fnr * p_target + c_fa * fpr * (1.0 - p_target)
     c_def = min(c_miss * p_target, c_fa * (1.0 - p_target))
@@ -213,7 +237,10 @@ def compute_roc_auc(
 ) -> float:
     """Compute Area Under the ROC Curve (ROC-AUC)."""
     y_true, y_score = _validate_binary_labels(labels, scores)
-    return float(sk_metrics.roc_auc_score(y_true, y_score))
+    if _sk_metrics is not None:
+        return float(_sk_metrics.roc_auc_score(y_true, y_score))
+    fpr, tpr, _ = _roc_curve_impl(y_true, y_score)
+    return float(np.trapz(tpr, fpr))
 
 
 def compute_bootstrap_eer_ci(
@@ -323,6 +350,55 @@ def encode_features(
         jnp.asarray(mask[None, :], dtype=jnp.float32),
     )
     return np.asarray(emb[0], dtype=np.float32)
+
+
+def encode_features_batch(
+    feature_list: Sequence[np.ndarray],
+    state: train_state.TrainState,
+    exp_cfg: configs.ExperimentConfig,
+    batch_size: int = 32,
+) -> np.ndarray:
+    """Embeds variable-length feature matrices via length-bucketed masked batches.
+
+    Groups utterances into FlaxSpeaker's power-of-two length buckets
+    (`256, 512, 1024, 2048, cap`) so XLA compiles at most 5 static shapes while
+    preserving exact masked full-utterance embeddings and original input ordering.
+    """
+    n_items = len(feature_list)
+    if n_items == 0:
+        return np.zeros((0, int(exp_cfg.model.output_embedding_dim)), dtype=np.float32)
+
+    full_seq = _get_full_seq_flag(exp_cfg)
+    variables = _state_variables(state)
+    buckets: dict[int, list[tuple[int, np.ndarray, np.ndarray]]] = {}
+    for idx, raw_feat in enumerate(feature_list):
+        arr = np.asarray(raw_feat, dtype=np.float32)
+        b_len = (
+            _resolve_bucket_pad_len(int(arr.shape[0]), exp_cfg)
+            if full_seq
+            else int(exp_cfg.model.seq_len)
+        )
+        padded, mask = prepare_eval_input(arr, exp_cfg, target_pad_override=b_len)
+        buckets.setdefault(int(padded.shape[0]), []).append((idx, padded, mask))
+
+    bs = max(1, int(batch_size))
+    out_list: list[Optional[np.ndarray]] = [None] * n_items
+    for _, items in sorted(buckets.items()):
+        for start in range(0, len(items), bs):
+            chunk = items[start:start + bs]
+            x_b = jnp.asarray(
+                np.stack([c[1] for c in chunk], axis=0), dtype=jnp.float32
+            )
+            m_b = jnp.asarray(
+                np.stack([c[2] for c in chunk], axis=0), dtype=jnp.float32
+            )
+            embs = np.asarray(
+                _jit_encode_eval_batch(state.apply_fn, variables, x_b, m_b),
+                dtype=np.float32,
+            )
+            for local_i, (orig_idx, _, _) in enumerate(chunk):
+                out_list[orig_idx] = embs[local_i]
+    return np.stack([e for e in out_list if e is not None], axis=0)
 
 
 def _extract_eval_embeddings_with_meta(
@@ -572,7 +648,7 @@ def _compute_metrics_dict(
     compute_ci: bool = True,
 ) -> dict[str, Any]:
     y_true, y_score = _validate_binary_labels(labels, scores_arr)
-    fpr, tpr, thresholds = sk_metrics.roc_curve(y_true, y_score, pos_label=1)
+    fpr, tpr, thresholds = _roc_curve_impl(y_true, y_score)
     fnr = 1.0 - tpr
     idx = int(np.nanargmin(np.abs(fnr - fpr)))
     eer = float(0.5 * (fpr[idx] + fnr[idx]))
@@ -590,7 +666,7 @@ def _compute_metrics_dict(
     min_dcf_001 = _dcf(0.01)
     min_dcf_005 = _dcf(0.05)
     min_dcf_01 = _dcf(0.10)
-    roc_auc = float(sk_metrics.roc_auc_score(y_true, y_score))
+    roc_auc = compute_roc_auc(y_true, y_score)
     return {
         "eer": eer,
         "eer_percent": round(eer * 100.0, 4),

@@ -58,6 +58,8 @@ TFLITE_TIER2_MODEL_IDS = (
     "univ_full_eres2conformer_v2_diar",
     "univ_full_eres2conformer_xl_diar",
     "univ_full_eres2conformer_xl_diar_adapt",
+    "univ_full_eres2conformer_base_diar",
+    "univ_full_eres2conformer_xl_vox2_diar",
 )
 
 TFLITE_MODEL_IDS = TFLITE_TIER1_MODEL_IDS + TFLITE_TIER2_MODEL_IDS

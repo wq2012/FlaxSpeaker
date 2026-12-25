@@ -1,4 +1,4 @@
-# FlaxSpeaker v0.8.0: Universal Multi-Domain & Diarization Speaker Recognition Research Report
+# FlaxSpeaker v0.9.0: Universal Multi-Domain, Diarization & Production Edge Speaker Recognition Research Report
 
 ## Disclaimer & Open-Source Reproduction Notice
 
@@ -12,19 +12,20 @@
 >
 > The experiments reported in those original papers were conducted using internal proprietary infrastructure and large-scale datasets (`~8K–18K` speakers, `~500k` steps), not this open-source library. All benchmark numbers in this report are measured directly from our open-source JAX/Flax implementation on public datasets (`VoxCeleb2`, `VoxCeleb1`, `CN-Celeb1/2`, `LibriSpeech`, `Fisher`, `AMI`, `ICSI`, `CallHome`).
 >
-> **Two-Tier `v0.8.0` Scope & Corpus-Scale Notice.** `FlaxSpeaker v0.8.0` ships **59 pretrained checkpoints** organized into two tiers:
-> 1. **Tier-2 Full-Data Universal & Diarization Flagships (`15` `univ_full_*` models, `14.86M–77.05M` parameters):** Trained 100% from scratch via `jax.pmap` across TPU v5p/v6p devices over **`12,193` to `24,110` physical speakers** (`36,579` to `72,330` speed-perturbed classes across `VoxCeleb2-dev + VoxCeleb1-dev + CN-Celeb1/2 + LibriSpeech-960h` plus overlap-subtracted `Fisher + AMI + ICSI + CallHome` diarization turns in `v0.8.0`, with `MUSAN` noise/music/babble and `RIRS_NOISES` room impulse responses, up to `212` shuffled `float16` shards = `2,481,542` clean utterances / `7,435,874` augmented items) and evaluated zero-shot on the full official trial lists (**VoxCeleb1-O** `37,611` trials, **CN-Celeb-E** `3,484,292` trials, **LibriSpeech `test-clean`** `10,000` 1-utt / `3,000` 3-utt trials, and **4-Corpus Diarization SV** `82,000` trials across Fisher, AMI, ICSI, and CallHome). **[`univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt)** (`64.38M` params, `78,000` adaptation steps) reaches **`0.39%` VoxCeleb1-O QMF EER** (**`0.47%` raw**, **`1.58%` FP32 / `1.57%` INT8 TFLite**) and **`4.51%` 4-Corpus Diarization Within-Session QMF EER** (`1.31%` Fisher WS / `0.93%` Fisher Std), **[`univ_full_eres2conformer_xl_diar_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_pfas)** (`77.05M` params) reaches **`3.93%` 4-Corpus Diarization Within-Session QMF EER** (**`1.15%`** Fisher WS / **`4.45%`** AMI WS / `0.48%` VoxCeleb1-O QMF / `6.00%` CN-Celeb-E Multi-Enroll), **[`univ_full_eres2conformer_xl`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl)** reaches **`0.40%` VoxCeleb1-O QMF** and **`0.34% / 0.13%` LibriSpeech `test-clean`**, and **[`univ_full_eres2conformer_v2_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_pfas)** reaches **`5.82%` CN-Celeb-E Multi-Enroll AS-Norm EER** (**`6.25%` Single-Enroll QMF**; **`5.60%` Multi-Enroll / `5.67%` Single QMF** with 6-way fusion).
-> 2. **Tier-1 Controlled Benchmark Zoo (`44` `univ_*`, `ls_*`, `cn_*`, `vox_*` models, `0.63M–4.55M` parameters):** Trained to calibrated `S_safe = X + 2` epoch step budgets (`4,600` steps / `15.58` epochs on Universal `381` spk / `9,447` utts; `2,400–2,600` steps on LibriSpeech; `1,600–1,800` steps on CN-Celeb2; `1,000` steps on VoxCeleb1; `32` utterances per step) with uniform variable-length masked crops `T ~ U(90, 180)` (`59 / 59` released checkpoints verified in `pretrained_models/step0_fingerprints.json`: `44` exact `variable`, `14` `variable_approx`, and `1` `both_approx`), `Sub-Center ArcFace (K=3)`, and `BatchNorm` after activation in `ECAPA-TDNN`. Several released zoo models use **FlaxSpeaker variants** of the cited algorithms; all four paper-faithful `pure_paper_mode=True` presets are also trained for `4,600` steps and benchmarked in Section 10 (`ablation_results.json → studies.paper_faithful_presets_smoke_test`).
+> **Two-Tier `v0.9.0` Scope & Corpus-Scale Notice.** `FlaxSpeaker v0.9.0` ships **61 pretrained checkpoints** organized into two tiers:
+> 1. **Tier-2 Full-Data Universal, Diarization & Strict Zero-Vox1 Flagships (`17` `univ_full_*` models, `7.25M–77.05M` parameters):** Trained 100% from scratch via `jax.pmap` across TPU/GPU accelerators over **`12,193` to `24,110` physical speakers** (`22,929` speakers / `2,345,502` clean utterances in our `v0.9.0` strict zero-VoxCeleb1 7-corpus regime excluding all VoxCeleb1 speakers) and evaluated zero-shot across **VoxCeleb1-O (`37,611`)**, **VoxCeleb1-E (`579,818`)**, **VoxCeleb1-H (`550,894`)**, **CN-Celeb-E (`3,484,292`)**, **LibriSpeech `test-clean` (`10,000 / 3,000`)**, **4-Corpus Diarization SV (`82,000`)**, and **Real 4-Corpus End-to-End NIST DER (`59` sessions / `16.83 h`)**. Led by **`univ_full_eres2conformer_xl_diar_adapt`** (**`0.39%`** Vox1-O QMF, **`2.12%`** 4-corpus Macro Auto-K NIST DER), **`univ_full_eres2conformer_xl_vox2_diar`** (strict zero-Vox1: **`0.74% / 0.97% / 1.76%`** Vox1-O/E/H, **`6.26%`** CN-Celeb-E Multi-Enroll, **`2.72%`** NIST DER), **`univ_full_eres2conformer_base_diar`** (`7.25M` edge flagship: **`0.98%` / `0.96%` bundled QMF, `1.28%` Vox1-E, `2.30%` Vox1-H, `6.78%` CN-Celeb-E, `3.22%` NIST DER, `8.2 MB` Dynamic ONNX INT8 at `1.14%`**), **`univ_full_eres2conformer_xl_diar_pfas`** (**`3.93%`** 4-corpus diarization SV WS), and **`univ_full_eres2conformer_v2_pfas`** (**`5.82%`** CN-Celeb-E Multi-Enroll).
+> 2. **Tier-1 Controlled Benchmark Zoo (`44` `univ_*`, `ls_*`, `cn_*`, `vox_*` models, `0.63M–4.55M` parameters):** Trained to calibrated `S_safe = X + 2` epoch step budgets (`4,600` steps on Universal `381` spk / `9,447` utts) with uniform variable-length masked crops `T ~ U(90, 180)` (`61 / 61` released checkpoints verified in `pretrained_models/step0_fingerprints.json`: `44` exact `variable`, `16` `variable_approx`, and `1` `both_approx`), `Sub-Center ArcFace (K=3)`, and `BatchNorm` after activation in `ECAPA-TDNN`. Several released zoo models use **FlaxSpeaker variants** of the cited algorithms; all four paper-faithful `pure_paper_mode=True` presets are also trained for `4,600` steps and benchmarked in Section 10.
 
 ---
 
 ## 1. Executive Summary & Verification Provenance
 
-This report documents a **59-model two-tier empirical investigation** of **Universal Multi-Domain & Diarization Speaker Recognition** versus **Single-Domain Speaker Recognition** in `FlaxSpeaker v0.8.0` across 7 neural backbones (`SimAM-ERes2Conformer`, `Conformer`, `Transformer`, `Mamba`, `LSTM`, `ECAPA-TDNN`, `SE-ResNet-18/34`), 10 temporal pooling heads (led by utterance-context-aware `Context-ATP` / `catp`, `Hybrid-PFAS`, and `ATP`), 7 released training objectives (`Sub-Center ArcFace K=3` with optional `Inter-TopK` and `decay_class_weights`, `CosFace`, `SphereFace`, `GE2E-Softmax`, `GE2E-Contrast`, `Extended-Set Softmax`, `Triplet`) with 4 scoring heads (`Cosine`, `Hybrid-PFAS`, `Dr-Vectors`, `PFAS`), and 5 parameter scales (`tiny`, `small`, `base`, `large`, `xl`, `0.63M–77.05M` parameters), backed by a 7-arm `v0.8.0` 7-corpus adaptation & `Hybrid-PFAS` ablation (`v080_diarization_ablation_results.json`), an 11-model zero-shot diarization SV audit (`v070_diar_zero_shot_summary.json`), a 7-arm + 4-run long-horizon `v0.7.0` TPU v6p ablation (`v070_ablation_results.json`), a 3-arm `27,500`-step `SimAM-ERes2Conformer` architecture & optimizer ablation, a 16-candidate wide `PFAS` hyperparameter sweep, 2-way to 6-way heterogeneous score fusion, 7 controlled ablation groups (`35` runs), 3-seed stability runs, matched-data controls at `2,400` and `4,600` steps, and a step-0 loss fingerprint of every released checkpoint (§10).
+This report documents a **61-model two-tier empirical investigation** of **Universal Multi-Domain, Diarization & Edge Speaker Recognition** in `FlaxSpeaker v0.9.0` across 7 neural backbones, 10 temporal pooling heads, 7 released training objectives with 4 scoring heads, 5 parameter scales (`0.63M–77.05M`), end-to-end 4-corpus NIST DER (`v090_diarization_der_results.json`), zero-JAX dynamic ONNX & multi-window TFLite (`v090_onnx_and_tflite_mw_results.json`), zero-config bundled calibration (`v090_bundled_calibration_results.json`), strict zero-Vox1 `VoxCeleb1-O / E / H` (`1,168,323` trials), and full controlled ablations (§10).
 
-- **Hugging Face Pretrained Model Collection (59 Models)**: [`wq2012/FlaxSpeaker`](https://huggingface.co/collections/wq2012/flaxspeaker) (individual repositories at `https://huggingface.co/wq2012/<model_id>`)
-- **Machine-Readable Metrics Artifact (`59` models + `30` TFLite exports)**: [`pretrained_models/benchmark_results.json`](pretrained_models/benchmark_results.json) (and per-model [`pretrained_models/<model_id>/eval_results.json`](pretrained_models/))
-- **Tier-2 Full-Data Flagships & Official Benchmarks (`15` flagships + 2-way to 6-way & 7-corpus fusion)**: [`pretrained_models/full_data_flagship_results.json`](pretrained_models/full_data_flagship_results.json) (`scripts/train_full_data_flagships.py`)
+- **Hugging Face Pretrained Model Collection (61 Models)**: [`wq2012/FlaxSpeaker`](https://huggingface.co/collections/wq2012/flaxspeaker)
+- **Machine-Readable Metrics Artifact (`61` models + `34` TFLite exports)**: [`pretrained_models/benchmark_results.json`](pretrained_models/benchmark_results.json)
+- **Tier-2 Full-Data Flagships & Official Benchmarks (`17` flagships + fusions)**: [`pretrained_models/full_data_flagship_results.json`](pretrained_models/full_data_flagship_results.json)
+- **`v0.9.0` Real 4-Corpus NIST DER (`11` flagships, `59` sessions / `16.83 h`), Dynamic ONNX / Multi-Window TFLite & Bundled Zero-Vox1 Calibration**: [`pretrained_models/v090_diarization_der_results.json`](pretrained_models/v090_diarization_der_results.json), [`pretrained_models/v090_onnx_and_tflite_mw_results.json`](pretrained_models/v090_onnx_and_tflite_mw_results.json), [`pretrained_models/v090_bundled_calibration_results.json`](pretrained_models/v090_bundled_calibration_results.json)
 - **`v0.8.0` 7-Corpus Diarization SV Benchmarks & 7-Arm Adaptation Ablation**: [`pretrained_models/v080_diarization_ablation_results.json`](pretrained_models/v080_diarization_ablation_results.json), [`pretrained_models/v070_diar_zero_shot_summary.json`](pretrained_models/v070_diar_zero_shot_summary.json) (`scripts/prepare_diarization_dataset.py`)
 - **Controlled `v0.7.0` 7-Arm Ablation & 4-Run Full-Corpus Horizon Crossover**: [`pretrained_models/v070_ablation_results.json`](pretrained_models/v070_ablation_results.json)
 - **Controlled 3-Arm `SimAM-ERes2Conformer` Architecture & Optimizer Ablation (`27,500` steps)**: [`pretrained_models/eres2conformer_ablation_results.json`](pretrained_models/eres2conformer_ablation_results.json)
@@ -32,8 +33,8 @@ This report documents a **59-model two-tier empirical investigation** of **Unive
 - **Phase-1 Convergence Pilot & Schedule Calibration**: [`pretrained_models/phase1_convergence_pilot.json`](pretrained_models/phase1_convergence_pilot.json) (`scripts/run_phase1_convergence_pilot.py`)
 - **Controlled Ablations & Paper-Faithful Presets**: [`pretrained_models/ablation_results.json`](pretrained_models/ablation_results.json) (`scripts/run_r1_ablations.py`)
 - **Multi-Seed Stability, Own-Schedule Horizons & Matched-Data Controls**: [`pretrained_models/r2_seed_and_control_results.json`](pretrained_models/r2_seed_and_control_results.json) (`scripts/run_r2_controls.py`)
-- **VoxCeleb1-O 10-Speaker Subset Evaluation (`59` models)**: [`pretrained_models/vox1_o_10spk_subset_results.json`](pretrained_models/vox1_o_10spk_subset_results.json) (`scripts/eval_vox1_o_subset.py`)
-- **Step-0 Loss Fingerprint (`44` `variable` + `14` `variable_approx` + `1` `both_approx`)**: [`pretrained_models/step0_fingerprints.json`](pretrained_models/step0_fingerprints.json) (`scripts/fingerprint_released_checkpoints.py`)
+- **VoxCeleb1-O 10-Speaker Subset Evaluation (`61` models)**: [`pretrained_models/vox1_o_10spk_subset_results.json`](pretrained_models/vox1_o_10spk_subset_results.json) (`scripts/eval_vox1_o_subset.py`)
+- **Step-0 Loss Fingerprint (`44` `variable` + `16` `variable_approx` + `1` `both_approx`)**: [`pretrained_models/step0_fingerprints.json`](pretrained_models/step0_fingerprints.json) (`scripts/fingerprint_released_checkpoints.py`)
 - **Reproducible Table & Figure Generators**: `scripts/generate_report_tables.py`, `scripts/generate_paper_tables.py`, `scripts/generate_figures.py`
 
 ![FlaxSpeaker Architecture Diagram](resources/architecture_diagram.png)
@@ -41,6 +42,8 @@ This report documents a **59-model two-tier empirical investigation** of **Unive
 ![FlaxSpeaker Tier-2 Flagships & SimAM-ERes2Conformer Ablation](resources/flagship_comparison.png)
 
 ![FlaxSpeaker v0.8.0 Diarization SV Comparison](resources/diarization_sv_comparison.png)
+
+![FlaxSpeaker v0.9.0 Production NIST DER & Dynamic ONNX](resources/v090_production_der.png)
 
 ![FlaxSpeaker Benchmark Summary](resources/benchmark_charts.png)
 
@@ -215,7 +218,7 @@ All controlled datasets are stored under `./data/speaker_datasets` with strictly
 | [`wq2012/univ_full_conformer_large_arcface`](https://huggingface.co/wq2012/univ_full_conformer_large_arcface) | `conformer` (`large`) / `atp` / `arcface` (`cosine`) | `22,005,636` | `81,000` | 2.66% / 2.66% / 2.46% | 11.78% / 11.04% / 10.43% | 2.19% / 1.80% / 0.43% | 7.53% / 3.47% (raw 3.97%) | 5.53% / 2.60% |
 | [`wq2012/univ_full_resnet34_arcface`](https://huggingface.co/wq2012/univ_full_resnet34_arcface) | `resnet` (`large`) / `stats` / `arcface` (`cosine`) | `24,551,472` | `81,000` | 1.81% / 1.73% / 1.60% | 10.48% / 10.26% / 9.79% | 1.22% / 1.04% / 0.23% | 5.81% / 2.97% (raw 2.97%) | 4.56% / 2.33% |
 | [`wq2012/univ_full_eres2conformer_large`](https://huggingface.co/wq2012/univ_full_eres2conformer_large) | `eres2conformer` (`large`) / `catp` / `subcenter_arcface` (`cosine`) | `31,834,352` | `93,000` | 0.84% / 0.85% / 0.71% | 7.83% / 7.45% / 6.72% | 0.72% / 0.65% / 0.40% | 4.30% / 2.30% (raw 2.30%) | 3.21% / 1.83% |
-| [`wq2012/univ_full_eres2conformer_large_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_large_pfas) | `eres2conformer` (`large`) / `hybrid_pfas` / `extended_set_softmax` (`hybrid_pfas`) | `41,979,244` | `24,000` | 0.70% / 0.78% / 0.64% | 7.16% / 6.50% / 5.97% | 0.69% / 0.57% / 0.33% | **2.96%** / **1.73%** (raw 1.73%) | **2.48%** / **1.27%** |
+| [`wq2012/univ_full_eres2conformer_large_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_large_pfas) | `eres2conformer` (`large`) / `hybrid_pfas` / `extended_set_softmax` (`hybrid_pfas`) | `41,979,244` | `24,000` | 0.70% / 0.78% / 0.64% | 7.16% / 6.50% / 5.97% | 0.69% / 0.57% / 0.33% | **2.96%** / 1.73% (raw 1.73%) | **2.48%** / **1.27%** |
 | [`wq2012/univ_full_eres2conformer_v2_large`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_large) | `eres2conformer` (`large`) / `catp` / `subcenter_arcface` (`cosine`) | `36,324,302` | `162,000` | 0.66% / 0.66% / 0.58% | 7.58% / 6.92% / 6.68% | 0.52% / 0.45% / **0.13%** | 4.35% / 2.27% (raw 2.27%) | 3.20% / 1.87% |
 | [`wq2012/univ_full_eres2conformer_v2_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_pfas) | `eres2conformer` (`large`) / `hybrid_pfas` / `extended_set_softmax` (`hybrid_pfas`) | `46,469,194` | `24,000` | 0.73% / 0.78% / 0.66% | 6.82% / **6.25%** / **5.82%** | 0.77% / 0.56% / 0.37% | 3.40% / 1.87% (raw 1.87%) | 2.61% / 1.57% |
 | [`wq2012/univ_full_eres2conformer_xl_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_pfas) | `eres2conformer` (`xl`) / `hybrid_pfas` / `extended_set_softmax` (`hybrid_pfas`) | `77,049,960` | `24,000` | 0.63% / 0.66% / 0.57% | 7.13% / 6.41% / 6.04% | 0.71% / 0.69% / 0.27% | 3.29% / 1.80% (raw 1.80%) | 2.69% / 1.53% |
@@ -224,6 +227,8 @@ All controlled datasets are stored under `./data/speaker_datasets` with strictly
 | [`wq2012/univ_full_eres2conformer_xl_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar) | `eres2conformer` (`xl`) / `catp` / `subcenter_arcface` (`cosine`) | `64,376,300` | `162,000` | 0.57% / 0.60% / 0.52% | 7.55% / 7.23% / 6.48% | 0.77% / 0.54% / 0.20% | 4.16% / 2.07% (raw 2.07%) | 3.22% / 1.93% |
 | [`wq2012/univ_full_eres2conformer_xl_diar_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_pfas) | `eres2conformer` (`xl`) / `hybrid_pfas` / `extended_set_softmax` (`hybrid_pfas`) | `77,049,960` | `24,000` | 0.50% / 0.58% / 0.48% | 7.02% / 6.50% / 6.00% | 0.50% / 0.38% / 0.20% | 3.38% / 1.83% (raw 1.83%) | 2.58% / 1.47% |
 | [`wq2012/univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt) | `eres2conformer` (`xl`) / `catp` / `subcenter_arcface` (`cosine`) | `64,376,300` | `78,000` | 0.47% / 0.48% / **0.39%** | 7.99% / 7.32% / 6.82% | 0.44% / 0.35% / 0.23% | 3.88% / 2.13% (raw 2.13%) | 2.73% / 1.47% |
+| [`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar) | `eres2conformer` (`base`) / `catp` / `subcenter_arcface` (`cosine`) | `7,249,162` | `140,000` | 1.12% / 1.06% / 0.98% | 7.69% / 7.24% / 6.78% | 0.79% / 0.64% / 0.23% | 4.20% / 1.93% (raw 1.93%) | 2.99% / 1.67% |
+| [`wq2012/univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar) | `eres2conformer` (`xl`) / `catp` / `subcenter_arcface` (`cosine`) | `64,376,300` | `162,000` | 0.87% / 0.87% / 0.74% | 7.28% / 6.67% / 6.26% | 0.64% / 0.50% / 0.20% | 3.86% / **1.57%** (raw 1.57%) | 3.04% / 1.37% |
 | **2-Way Score Fusion (`0.3·Conformer-L + 0.7·ECAPA-c1024`)** | Heterogeneous Cosine + AS-Norm + QMF | `36,862,468` | — | — / 2.20% / 2.01% | — / 10.44% / — | — / 1.62% / — | — | — |
 | **3-Way Backbone Fusion (`0.25·Conf-L + 0.2·ECAPA + 0.55·ResNet-34`)** | 3-Architecture Cosine + AS-Norm + QMF | `61,413,940` | — | — / 1.62% / 1.43% | — / 9.37% / — | — / 1.14% / — | — | — |
 | **4-Way Backbone Fusion (`0.02·Conf-L + 0.1·ECAPA + 0.2·ResNet-34 + 0.68·ERes2Conf`)** | 4-Architecture Cosine + AS-Norm + QMF | `93,248,292` | — | — / 0.85% / 0.69% | — / 7.62% / — | — / 0.74% / — | — | — |
@@ -316,6 +321,8 @@ To bridge standard wideband speaker verification and real-world conversational/m
 | **[`wq2012/univ_full_eres2conformer_xl_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar)** (`v0.8.0`) | 7-Corpus (`24,110`) | 0.52% | 1.24% / 0.92% / 1.30% | 2.43% / 2.47% / 3.20% | 6.36% / 6.89% / 8.85% | 10.07% / 14.03% / 15.10% | 5.03% / 6.08% / 7.11% |
 | **[`wq2012/univ_full_eres2conformer_xl_diar_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_pfas)** (`v0.8.0`) | 7-Corpus (`24,110`) | 0.48% | 1.15% / 0.74% / 1.39% | 2.32% / 2.50% / 3.50% | 4.45% / 5.12% / 7.37% | 7.80% / 11.47% / 11.65% | **3.93%** / **4.96%** / **5.98%** |
 | **[`wq2012/univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt)** (`v0.8.0`) | 7-Corpus (`24,110`) | **0.39%** | 1.31% / 0.93% / 1.68% | 2.88% / 2.85% / 3.55% | 5.40% / 5.90% / 8.20% | 8.47% / 12.28% / 12.75% | 4.51% / 5.49% / 6.54% |
+| **[`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar)** (`v0.9.0`, 0-Vox1) | 7-Corpus (`22,929`, 0-Vox1) | 0.98% | 1.76% / 1.46% / 2.25% | 3.38% / 3.50% / 4.65% | 6.12% / 7.05% / 9.95% | 9.67% / 13.40% / 13.95% | 5.23% / 6.35% / 7.70% |
+| **[`wq2012/univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar)** (`v0.9.0`, 0-Vox1) | 7-Corpus (`22,929`, 0-Vox1) | 0.74% | 1.15% / 0.91% / 1.44% | 3.07% / 2.70% / 3.62% | 5.91% / 6.35% / 8.73% | 9.63% / 12.90% / 15.30% | 4.94% / 5.71% / 7.27% |
 | **4-Way 7-Corpus Score Fusion** | 7-Corpus (`24,110`) | 0.40% | 1.13% / 0.82% / 1.31% | 2.10% / 2.30% / 2.90% | 4.85% / 5.56% / 7.27% | 8.05% / 12.23% / 12.68% | 4.03% / 5.23% / 6.04% |
 <!-- END DIARIZATION_SV_TABLE -->
 
@@ -330,6 +337,42 @@ To bridge standard wideband speaker verification and real-world conversational/m
 | 6. `XL-Diar-PFAS` (`100%` Frozen on Gentle `41k` trunk, `20k` ep.) | `20,000` | 100% Frozen Trunk (`trunk_lr=0`) | 0.70% / 0.71% | 5.98% | 1.48% / 1.34% | 5.67% / 4.88% | 4.13% / 5.30% / 5.49% |
 | **7. `XL-Diar-PFAS` (`100%` Frozen on `78k` `XL-Diar-Adapt` trunk) [Released]** | `24,000` | 100% Frozen Trunk (`trunk_lr=0`) | 0.50% / 0.48% | 6.00% | 1.21% / 1.15% | 5.51% / 4.45% | 3.93% / 4.96% / 5.98% |
 <!-- END V080_ABLATION_TABLE -->
+
+### 8.5 `v0.9.0` Strict Zero-Vox1 `VoxCeleb1-O / E / H`, End-to-End 4-Corpus NIST DER & Zero-JAX Dynamic ONNX
+
+<!-- BEGIN V090_VOX1_OEH_TABLE -->
+| Strict Zero-Vox1 Model (`22,929` Spks, `0` VoxCeleb1 Speakers) | VoxCeleb1-O (`37,611`) Raw / AS-Norm / QMF (`DCF@0.01`) | VoxCeleb1-E (`579,818`) Raw / AS-Norm (`DCF@0.01`) | VoxCeleb1-H (`550,894`) Raw / AS-Norm (`DCF@0.01`) |
+| :--- | :---: | :---: | :---: |
+| **[`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar)** (`ERes2Conf-Base-Diar` (`7.25M`, 0-Vox1)) | 1.12% / 1.08% / **0.98%** QMF (`0.1364`) | 1.31% / **1.28%** (`0.1463`) | **2.30%** / 2.30% (`0.2144`) |
+| **[`wq2012/univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar)** (`ERes2Conf-XL-Vox2-Diar` (`64.38M`, 0-Vox1)) | 0.87% / 0.86% / **0.74%** QMF (`0.0910`) | 0.99% / **0.97%** (`0.1166`) | **1.76%** / 1.79% (`0.1728`) |
+<!-- END V090_VOX1_OEH_TABLE -->
+
+<!-- BEGIN V090_DER_TABLE -->
+| Speaker Encoder (`flaxspeaker.diarization`, `59` sessions / `16.83 h`) | Training Regime | CallHome (`20`) | Fisher (`20`) | AMI (`16`) | ICSI (`3`) | 4-Corpus Macro Auto-K DER (%) | Macro Oracle-K DER (%) | Strict `0.00s` w/ Overlap (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [`wq2012/univ_full_conformer_large_arcface`](https://huggingface.co/wq2012/univ_full_conformer_large_arcface) | 3-Corpus (`12,193`) | 15.61% | 15.56% | 16.15% | 17.02% | 16.09% | 8.62% | 32.23% |
+| [`wq2012/univ_full_ecapa_c1024_arcface`](https://huggingface.co/wq2012/univ_full_ecapa_c1024_arcface) | 3-Corpus (`12,193`) | 8.49% | 8.26% | 9.15% | 9.86% | 8.94% | 5.87% | 27.02% |
+| [`wq2012/univ_full_resnet34_arcface`](https://huggingface.co/wq2012/univ_full_resnet34_arcface) | 3-Corpus (`12,193`) | 12.33% | 8.37% | 6.61% | 8.33% | 8.91% | 4.79% | 26.34% |
+| [`wq2012/univ_full_eres2conformer_large`](https://huggingface.co/wq2012/univ_full_eres2conformer_large) | 3-Corpus (`12,193`) | 12.16% | 3.11% | 4.65% | 9.93% | 7.46% | 4.33% | 25.18% |
+| [`wq2012/univ_full_eres2conformer_v2_large`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_large) | 3-Corpus (`12,193`) | 5.86% | 1.18% | 3.55% | 8.20% | 4.70% | 3.70% | 22.25% |
+| [`wq2012/univ_full_eres2conformer_xl`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl) | 3-Corpus (`12,193`) | 7.92% | 3.19% | 3.58% | 7.97% | 5.67% | 3.45% | 23.53% |
+| [`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar) | 7-Corpus (`22,929`, `7.25M`, 0-Vox1) | 1.44% | 0.48% | 4.50% | 6.47% | 3.22% | 3.75% | 20.59% |
+| [`wq2012/univ_full_eres2conformer_v2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_diar) | 7-Corpus (`24,110`) | 1.27% | 0.50% | 1.54% | 5.41% | 2.18% | **3.36%** | 19.70% |
+| [`wq2012/univ_full_eres2conformer_xl_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar) | 7-Corpus (`24,110`) | **1.20%** | **0.44%** | 3.30% | 18.81% | 5.94% | 4.35% | 22.59% |
+| [`wq2012/univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar) | 7-Corpus (`22,929`, 0-Vox1) | 1.29% | **0.44%** | 2.59% | 6.57% | 2.72% | 3.69% | 20.05% |
+| [`wq2012/univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt) | 7-Corpus (`24,110`) | 1.35% | 0.49% | **1.48%** | **5.14%** | **2.12%** | 3.45% | 19.62% |
+<!-- END V090_DER_TABLE -->
+
+<!-- BEGIN V090_EDGE_TABLE -->
+| Flagship Model (`VoxCeleb1-O`, `37,611` trials) | JAX Raw | TFLite 1-Win FP32 | TFLite Multi-Win FP32 / INT8 | Dynamic ONNX FP32 / INT8 | `cos(JAX, ONNX)` FP32 / INT8 | ONNX Size FP32 / INT8 | Bundled Zero-Vox1 QMF |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [`wq2012/univ_full_ecapa_c1024_arcface`](https://huggingface.co/wq2012/univ_full_ecapa_c1024_arcface) | 2.54% | 5.84% | **2.95%** / 3.02% | **2.54%** / **2.56%** | `1.000000` / `0.9961` | 56.9 / **14.7 MB** | **2.27%** |
+| [`wq2012/univ_full_resnet34_arcface`](https://huggingface.co/wq2012/univ_full_resnet34_arcface) | 1.81% | 4.26% | **2.07%** / 2.09% | **1.81%** / **1.78%** | `1.000000` / `0.9985` | 94.0 / **24.0 MB** | **1.57%** |
+| [`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar) | 1.12% | 2.73% | **1.41%** / 1.42% | **1.12%** / **1.14%** | `1.000000` / `0.9976` | 28.3 / **8.2 MB** | **0.96%** |
+| [`wq2012/univ_full_eres2conformer_v2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_diar) | 0.64% | 1.91% | **0.87%** / 0.89% | **0.63%** / **0.65%** | `1.000000` / `0.9980` | 139.6 / **36.7 MB** | **0.61%** |
+| [`wq2012/univ_full_eres2conformer_xl`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl) | 0.44% | 1.67% | **0.59%** / 0.60% | **0.44%** / **0.46%** | `1.000000` / `0.9975` | 246.8 / **63.9 MB** | **0.39%** |
+| [`wq2012/univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt) | 0.47% | 1.58% | **0.69%** / 0.68% | **0.47%** / **0.49%** | `1.000000` / `0.9977` | 246.8 / **63.9 MB** | **0.39%** |
+<!-- END V090_EDGE_TABLE -->
 
 ---
 
@@ -371,7 +414,7 @@ To bridge standard wideband speaker verification and real-world conversational/m
 
 All tables in this section are generated directly from the JSON archives by `scripts/generate_report_tables.py`.
 
-### VoxCeleb1-O 10-speaker subset (all 59 models)
+### VoxCeleb1-O 10-speaker subset (all 61 models)
 
 Protocol: `veri_test2_10spk_subset_2500trials` — 2,500 trials (1,789 target / 711 impostor, 71.6% target), 937 utterances from 10 held-out speakers (`id10271`, `id10275`, `id10276`, `id10277`, `id10278`, `id10284`, `id10285`, `id10287`, `id10297`, `id10308`), VAD 26 dB (matched to training). **Not comparable to published VoxCeleb1-O numbers (see Section 8 for Official 37,611-trial VoxCeleb1-O).**
 
@@ -381,12 +424,14 @@ Protocol: `veri_test2_10spk_subset_2500trials` — 2,500 trials (1,789 target / 
 | `univ_full_eres2conformer_xl_diar_adapt` | 0.25 [0.03, 0.45] | 0.0050 | 1.0000 | 3.88 |
 | `univ_full_eres2conformer_xl` | 0.31 [0.15, 0.73] | 0.0123 | 0.9999 | 4.20 |
 | `univ_full_eres2conformer_v2_diar` | 0.31 [0.15, 0.81] | 0.0101 | 1.0000 | 4.04 |
+| `univ_full_eres2conformer_xl_vox2_diar` | 0.31 [0.15, 0.74] | 0.0184 | 0.9999 | 3.86 |
 | `univ_full_eres2conformer_xl_diar_pfas` | 0.34 [0.15, 0.74] | 0.0089 | 0.9999 | 3.38 |
 | `univ_full_eres2conformer_large_pfas` | 0.41 [0.14, 0.69] | 0.0106 | 0.9999 | 2.96 |
 | `univ_full_eres2conformer_v2_large` | 0.41 [0.15, 0.98] | 0.0179 | 0.9999 | 4.35 |
 | `univ_full_eres2conformer_xl_diar` | 0.43 [0.15, 0.74] | 0.0073 | 1.0000 | 4.16 |
 | `univ_full_eres2conformer_v2_pfas` | 0.56 [0.32, 0.85] | 0.0162 | 0.9999 | 3.40 |
 | `univ_full_eres2conformer_xl_pfas` | 0.84 [0.42, 1.21] | 0.0235 | 0.9998 | 3.29 |
+| `univ_full_eres2conformer_base_diar` | 0.90 [0.45, 1.28] | 0.0447 | 0.9998 | 4.20 |
 | `univ_full_resnet34_arcface` | 1.07 [0.78, 1.69] | 0.0721 | 0.9995 | 5.81 |
 | `univ_full_ecapa_c1024_arcface` | 1.53 [1.08, 2.20] | 0.0576 | 0.9989 | 7.10 |
 | `univ_full_conformer_large_dr_vectors` | 2.27 [1.77, 2.99] | 0.2544 | 0.9974 | 5.97 |
@@ -494,9 +539,9 @@ Protocol: `veri_test2_10spk_subset_2500trials` — 2,500 trials (1,789 target / 
 | Universal subsampled to LibriSpeech utterance count (`S_safe` 4,600-step schedule) | `4,600` | 381 / 5,788 | 7.83 | 19.17 | 19.70 | 15.57 | 15.29 [14.54, 16.12] | 10.60 | 11.20 |
 | `univ_conformer_small_ge2e` (full Universal 3-domain mix) § | `4,600` | 381 / 9,447 | 13.47 | 19.40 | 20.85 | 17.91 | 17.54 [16.76, 18.42] | 13.97 | 13.87 |
 
-### Step-0 loss fingerprint of all 59 released checkpoints (`step0_fingerprints.json`, code `3db5915+dirty`; tolerance 5e-05)
+### Step-0 loss fingerprint of all 61 released checkpoints (`step0_fingerprints.json`, code `1fffaef+dirty`; tolerance 5e-05)
 
-Histogram: `both_approx` = 1, `variable` = 44, `variable_approx` = 14.
+Histogram: `both_approx` = 1, `variable` = 44, `variable_approx` = 16.
 
 | Checkpoint | Loss | Released `initial_loss` | `HEAD`, fixed T = 180 | `HEAD`, T ~ U(90,180) | Match |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -549,6 +594,7 @@ Histogram: `both_approx` = 1, `variable` = 44, `variable_approx` = 14.
 | `univ_full_conformer_large_dr_vectors` | `extended_set_softmax` | 0.1967 | 0.1513 | 0.1969 | `variable_approx` |
 | `univ_full_conformer_large_pfas` | `extended_set_softmax` | 2.4578 | 2.3256 | 2.4580 | `variable_approx` |
 | `univ_full_ecapa_c1024_arcface` | `arcface` | 12.4876 | 12.4590 | 12.4881 | `variable_approx` |
+| `univ_full_eres2conformer_base_diar` | `subcenter_arcface` | 12.3947 | 12.4420 | 12.3946 | `variable_approx` |
 | `univ_full_eres2conformer_large` | `subcenter_arcface` | 11.7771 | 11.7526 | 11.7810 | `variable_approx` |
 | `univ_full_eres2conformer_large_pfas` | `extended_set_softmax` | 0.4037 | 0.4142 | 0.4045 | `variable_approx` |
 | `univ_full_eres2conformer_v2_diar` | `subcenter_arcface` | 14.2460 | 14.2647 | 14.2432 | `variable_approx` |
@@ -558,15 +604,15 @@ Histogram: `both_approx` = 1, `variable` = 44, `variable_approx` = 14.
 | `univ_full_eres2conformer_xl_diar_adapt` | `subcenter_arcface` | 14.3797 | 14.4202 | 14.3801 | `variable_approx` |
 | `univ_full_eres2conformer_xl_diar_pfas` | `extended_set_softmax` | 0.1360 | 0.1536 | 0.1361 | `variable_approx` |
 | `univ_full_eres2conformer_xl_pfas` | `extended_set_softmax` | 0.1884 | 0.1609 | 0.1888 | `variable_approx` |
+| `univ_full_eres2conformer_xl_vox2_diar` | `subcenter_arcface` | 12.2420 | 12.4263 | 12.2425 | `variable_approx` |
 | `univ_full_resnet34_arcface` | `arcface` | 12.4063 | 12.7355 | 12.4057 | `variable_approx` |
-
 ---
 
-## 11. Production Export: Hugging Face Hub & TensorFlow Lite (`FP32` and `INT8`)
+## 11. Production Export: Hugging Face Hub, Dynamic ONNX & TensorFlow Lite (`FP32` and `INT8`)
 
-Every trained model (`59/59`) is published on the Hugging Face Hub in the [**`wq2012/FlaxSpeaker` Collection**](https://huggingface.co/collections/wq2012/flaxspeaker) (`https://huggingface.co/wq2012/<experiment_name>`) and exported locally under [`pretrained_models/<experiment_name>/`](pretrained_models/) containing `config.json`, `model.safetensors`, `flax_model.msgpack`, `eval_results.json`, and `README.md`.
+Every trained model (`61/61`) is published on the Hugging Face Hub in the [**`wq2012/FlaxSpeaker` Collection**](https://huggingface.co/collections/wq2012/flaxspeaker) (`https://huggingface.co/wq2012/<experiment_name>`) and exported locally under [`pretrained_models/<experiment_name>/`](pretrained_models/) containing `config.json`, `model.safetensors`, `flax_model.msgpack`, `eval_results.json`, and `README.md`. All `11` cosine Tier-2 flagships additionally include bundled zero-Vox1 calibration (`cohort_centroids.npz`, `calibration.json`) and dynamic-length `(B, T, 80)` ONNX exports (`model_fp32.onnx`, `model_int8.onnx` — see Section 8.5 for `ONNXSpeakerRunner` and multi-window TFLite results).
 
-In addition, **15 converged cosine-scored models (`30` `.tflite` files: `9` Tier-2 `univ_full_*` flagships across `SimAM-ERes2Conformer-XL-Diar-Adapt`, `SimAM-ERes2Conformer-XL-Diar`, `SimAM-ERes2Conformer-V2-Diar`, `SimAM-ERes2Conformer-XL`, `SimAM-ERes2Conformer-V2-Large`, `SimAM-ERes2Conformer-Large`, `SE-ResNet-34`, `ECAPA-TDNN c=1024`, and `Conformer-Large` + `6` Tier-1 models across Conformer-ATP, ECAPA-TDNN, and LSTM)** were exported to **TensorFlow Lite (`.tflite`)** in both **FP32** and **dynamic-range INT8 quantized** formats (`180`-frame = `1.8 s` fixed encoder window) and evaluated via `scripts/eval_tflite_models.py`:
+In addition, **17 converged cosine-scored models (`34` `.tflite` files: `11` Tier-2 `univ_full_*` flagships + `6` Tier-1 models)** were exported to **TensorFlow Lite (`.tflite`)** in both **FP32** and **dynamic-range INT8 quantized** formats (`180`-frame = `1.8 s` fixed encoder window) and evaluated via `scripts/eval_tflite_models.py`:
 
 | Model | FP32 / INT8 size (MB) | Ratio | Primary eval set | TFLite FP32 EER (%) [95% CI] | TFLite INT8 EER (%) [95% CI] | JAX full-seq EER (%) | `cos(FP32, INT8)` mean (min) | CPU latency FP32 / INT8 (ms, 50-run mean) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -579,13 +625,14 @@ In addition, **15 converged cosine-scored models (`30` `.tflite` files: `9` Tier
 | [`wq2012/univ_full_eres2conformer_v2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_diar) | 145.87 / **37.86** | **`3.85×`** | `voxceleb1_o (37,611 trials)` | 1.91% [1.78, 2.05] | **1.96%** [1.80, 2.09] | 0.64% | **`0.999495`** (`0.998374`) | 520.90 / 493.14 ms |
 | [`wq2012/univ_full_eres2conformer_xl_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar) | 258.17 / **66.48** | **`3.88×`** | `voxceleb1_o (37,611 trials)` | 1.61% [1.49, 1.74] | **1.62%** [1.50, 1.75] | 0.57% | **`0.999352`** (`0.997949`) | 858.25 / 799.61 ms |
 | [`wq2012/univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt) | 258.17 / **66.48** | **`3.88×`** | `voxceleb1_o (37,611 trials)` | 1.58% [1.45, 1.69] | **1.57%** [1.45, 1.69] | 0.47% | **`0.999639`** (`0.998364`) | 942.10 / 863.21 ms |
+| [`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar) | 29.29 / **7.88** | **`3.72×`** | `voxceleb1_o (37,611 trials)` | 2.73% [2.55, 2.88] | **2.74%** [2.59, 2.91] | 1.12% | **`0.999403`** (`0.998442`) | 76.35 / 80.37 ms |
+| [`wq2012/univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar) | 257.96 / **66.28** | **`3.89×`** | `voxceleb1_o (37,611 trials)` | 2.20% [2.05, 2.35] | **2.16%** [2.02, 2.32] | 0.87% | **`0.999269`** (`0.997110`) | 851.87 / 795.14 ms |
 | [`wq2012/univ_conformer_small_ge2e`](https://huggingface.co/wq2012/univ_conformer_small_ge2e) | 8.25 / **2.33** | **`3.54×`** | `universal_pooled` | 20.26% [19.39, 21.14] | **20.40%** [19.48, 21.17] | 17.54% | **`0.999974`** (`0.999853`) | 10.61 / 9.79 ms |
 | [`wq2012/univ_ecapa_tdnn_small_ge2e`](https://huggingface.co/wq2012/univ_ecapa_tdnn_small_ge2e) | 6.82 / **1.86** | **`3.66×`** | `universal_pooled` | 19.93% [19.14, 20.80] | **19.96%** [19.12, 20.82] | 17.62% | **`0.999988`** (`0.999968`) | 8.05 / 7.18 ms |
 | [`wq2012/univ_lstm_small_ge2e`](https://huggingface.co/wq2012/univ_lstm_small_ge2e) | 7.09 / **2.06** | **`3.44×`** | `universal_pooled` | 21.94% [21.11, 22.84] | **22.02%** [21.12, 22.86] | 19.14% | **`0.999978`** (`0.999889`) | 31.59 / 17.02 ms |
 | [`wq2012/ls_conformer_small_ge2e`](https://huggingface.co/wq2012/ls_conformer_small_ge2e) | 8.25 / **2.33** | **`3.54×`** | `librispeech` | 14.57% [13.52, 15.93] | **14.70%** [13.42, 15.93] | 12.07% | **`0.999980`** (`0.999910`) | 9.61 / 10.13 ms |
 | [`wq2012/ls_ecapa_tdnn_small_ge2e`](https://huggingface.co/wq2012/ls_ecapa_tdnn_small_ge2e) | 6.82 / **1.86** | **`3.66×`** | `librispeech` | 13.40% [12.40, 14.67] | **13.40%** [12.40, 14.65] | 11.37% | **`0.999987`** (`0.999955`) | 7.54 / 7.94 ms |
 | [`wq2012/ls_lstm_small_ge2e`](https://huggingface.co/wq2012/ls_lstm_small_ge2e) | 7.09 / **2.06** | **`3.44×`** | `librispeech` | 16.80% [15.57, 18.27] | **16.80%** [15.58, 18.27] | 14.00% | **`0.999972`** (`0.999896`) | 32.16 / 16.62 ms |
-
 ---
 
 ## 12. Citations

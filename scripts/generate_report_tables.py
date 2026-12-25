@@ -31,6 +31,8 @@ ALL_FLAGSHIP_ORDER = [
     "univ_full_eres2conformer_xl_diar",
     "univ_full_eres2conformer_xl_diar_pfas",
     "univ_full_eres2conformer_xl_diar_adapt",
+    "univ_full_eres2conformer_base_diar",
+    "univ_full_eres2conformer_xl_vox2_diar",
 ]
 
 
@@ -492,6 +494,21 @@ def render_flagship_tables(flagship: dict, pfas_sweep: dict) -> list[str]:
                     db_r["suites"],
                     db_r["macro_averages"],
                 ))
+        for rmid in (
+            "univ_full_eres2conformer_base_diar",
+            "univ_full_eres2conformer_xl_vox2_diar",
+        ):
+            if rmid in fm and "diarization_benchmarks" in fm[rmid]:
+                rm = fm[rmid]
+                vx_q = rm["official_benchmarks"]["voxceleb1_o"]["qmf"]["eer_percent"]
+                db_r = rm["diarization_benchmarks"]
+                diar_rows.append((
+                    f"**[`wq2012/{rmid}`](https://huggingface.co/wq2012/{rmid})** (`v0.9.0`, 0-Vox1)",
+                    "7-Corpus (`22,929`, 0-Vox1)",
+                    vx_q,
+                    db_r["suites"],
+                    db_r["macro_averages"],
+                ))
         if fus_v080 and "diarization_benchmarks" in fus_v080:
             n_vf = len(fus_v080.get("models", []))
             vx_qf = fus_v080["official_benchmarks"]["voxceleb1_o"]["qmf"]["eer_percent"]
@@ -604,6 +621,138 @@ def render_flagship_tables(flagship: dict, pfas_sweep: dict) -> list[str]:
                     f"{f2(mc_a['macro_4corpus_short_turn']['qmf']['eer_percent'])}% |"
                 )
             out.append("<!-- END V080_ABLATION_TABLE -->\n")
+
+    # v0.9.0 Strict Zero-Vox1 VoxCeleb1-O/E/H table
+    oeh_rows = []
+    for mid_z, lbl_z in (
+        ("univ_full_eres2conformer_base_diar", "`ERes2Conf-Base-Diar` (`7.25M`, 0-Vox1)"),
+        ("univ_full_eres2conformer_xl_vox2_diar", "`ERes2Conf-XL-Vox2-Diar` (`64.38M`, 0-Vox1)"),
+    ):
+        oeh_p = os.path.join(PM, mid_z, "vox1_oeh_eval_results.json")
+        if os.path.isfile(oeh_p):
+            with open(oeh_p, "r", encoding="utf-8") as f_oeh:
+                oeh = json.load(f_oeh)
+            p = oeh.get("protocols", {})
+            if all(k in p for k in ("voxceleb1_o", "voxceleb1_e", "voxceleb1_h")):
+                vo, ve, vh = p["voxceleb1_o"], p["voxceleb1_e"], p["voxceleb1_h"]
+                qmf_o = fm.get(mid_z, {}).get("official_benchmarks", {}).get("voxceleb1_o", {}).get("qmf", {}).get("eer_percent")
+                qmf_s = f" / **{f2(qmf_o)}%** QMF" if qmf_o is not None else ""
+                oeh_rows.append(
+                    f"| **[`wq2012/{mid_z}`](https://huggingface.co/wq2012/{mid_z})** ({lbl_z}) | "
+                    f"{f2(vo['raw']['eer_percent'])}% / {f2(vo['as_norm']['eer_percent'])}%{qmf_s} (`{vo['raw']['min_dcf_001']:.4f}`) | "
+                    f"{f2(ve['raw']['eer_percent'])}% / **{f2(ve['as_norm']['eer_percent'])}%** (`{ve['as_norm']['min_dcf_001']:.4f}`) | "
+                    f"**{f2(vh['raw']['eer_percent'])}%** / {f2(vh['as_norm']['eer_percent'])}% (`{vh['raw']['min_dcf_001']:.4f}`) |"
+                )
+    if oeh_rows:
+        out.append("<!-- BEGIN V090_VOX1_OEH_TABLE -->")
+        out.append(
+            "| Strict Zero-Vox1 Model (`22,929` Spks, `0` VoxCeleb1 Speakers) | "
+            "VoxCeleb1-O (`37,611`) Raw / AS-Norm / QMF (`DCF@0.01`) | "
+            "VoxCeleb1-E (`579,818`) Raw / AS-Norm (`DCF@0.01`) | "
+            "VoxCeleb1-H (`550,894`) Raw / AS-Norm (`DCF@0.01`) |"
+        )
+        out.append("| :--- | :---: | :---: | :---: |")
+        out.extend(oeh_rows)
+        out.append("<!-- END V090_VOX1_OEH_TABLE -->\n")
+
+    # v0.9.0 Real 4-Corpus NIST DER table
+    der_p = os.path.join(PM, "v090_diarization_der_results.json")
+    if os.path.isfile(der_p):
+        with open(der_p, "r", encoding="utf-8") as f_der:
+            der_d = json.load(f_der).get("models", {})
+        der_order = [
+            ("univ_full_conformer_large_arcface", "3-Corpus (`12,193`)"),
+            ("univ_full_ecapa_c1024_arcface", "3-Corpus (`12,193`)"),
+            ("univ_full_resnet34_arcface", "3-Corpus (`12,193`)"),
+            ("univ_full_eres2conformer_large", "3-Corpus (`12,193`)"),
+            ("univ_full_eres2conformer_v2_large", "3-Corpus (`12,193`)"),
+            ("univ_full_eres2conformer_xl", "3-Corpus (`12,193`)"),
+            ("univ_full_eres2conformer_base_diar", "7-Corpus (`22,929`, `7.25M`, 0-Vox1)"),
+            ("univ_full_eres2conformer_v2_diar", "7-Corpus (`24,110`)"),
+            ("univ_full_eres2conformer_xl_diar", "7-Corpus (`24,110`)"),
+            ("univ_full_eres2conformer_xl_vox2_diar", "7-Corpus (`22,929`, 0-Vox1)"),
+            ("univ_full_eres2conformer_xl_diar_adapt", "7-Corpus (`24,110`)"),
+        ]
+        avail_der = [(m_id, reg_s, der_d[m_id]) for m_id, reg_s in der_order if m_id in der_d]
+        if avail_der:
+            min_ch = min(round(r[2]["callhome"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in avail_der)
+            min_fi = min(round(r[2]["fisher"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in avail_der)
+            min_am = min(round(r[2]["ami"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in avail_der)
+            min_ic = min(round(r[2]["icsi"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in avail_der)
+            min_ma = min(round(r[2]["macro_4corpus"]["oracle_vad_auto_k_der_percent"], 2) for r in avail_der)
+            min_mo = min(round(r[2]["macro_4corpus"]["oracle_vad_oracle_k_der_percent"], 2) for r in avail_der)
+            out.append("<!-- BEGIN V090_DER_TABLE -->")
+            out.append(
+                "| Speaker Encoder (`flaxspeaker.diarization`, `59` sessions / `16.83 h`) | Training Regime | "
+                "CallHome (`20`) | Fisher (`20`) | AMI (`16`) | ICSI (`3`) | "
+                "4-Corpus Macro Auto-K DER (%) | Macro Oracle-K DER (%) | Strict `0.00s` w/ Overlap (%) |"
+            )
+            out.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+            for m_id, reg_s, rm in avail_der:
+                def _bd(val: float, mv: float) -> str:
+                    return f"**{f2(val)}%**" if round(val, 2) == mv else f"{f2(val)}%"
+
+                ch_v = rm["callhome"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                fi_v = rm["fisher"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                am_v = rm["ami"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                ic_v = rm["icsi"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                ma_v = rm["macro_4corpus"]["oracle_vad_auto_k_der_percent"]
+                mo_v = rm["macro_4corpus"]["oracle_vad_oracle_k_der_percent"]
+                st_v = rm["macro_4corpus"]["oracle_vad_strict_der_percent"]
+                out.append(
+                    f"| [`wq2012/{m_id}`](https://huggingface.co/wq2012/{m_id}) | {reg_s} | "
+                    f"{_bd(ch_v, min_ch)} | {_bd(fi_v, min_fi)} | {_bd(am_v, min_am)} | "
+                    f"{_bd(ic_v, min_ic)} | {_bd(ma_v, min_ma)} | {_bd(mo_v, min_mo)} | {f2(st_v)}% |"
+                )
+            out.append("<!-- END V090_DER_TABLE -->\n")
+
+    # v0.9.0 Zero-JAX Dynamic ONNX + Multi-Window TFLite + Bundled Calibration table
+    edge_p = os.path.join(PM, "v090_onnx_and_tflite_mw_results.json")
+    if os.path.isfile(edge_p):
+        with open(edge_p, "r", encoding="utf-8") as f_ed:
+            ed_d = json.load(f_ed)
+        od = ed_d.get("onnx_dynamic", {})
+        tm = ed_d.get("tflite_multi_window", {})
+        bc = ed_d.get("bundled_calibration", {})
+        edge_order = [
+            "univ_full_ecapa_c1024_arcface",
+            "univ_full_resnet34_arcface",
+            "univ_full_eres2conformer_base_diar",
+            "univ_full_eres2conformer_v2_diar",
+            "univ_full_eres2conformer_xl",
+            "univ_full_eres2conformer_xl_diar_adapt",
+        ]
+        e_rows = []
+        for m_id in edge_order:
+            if m_id not in od:
+                continue
+            ro = od[m_id]
+            rt = tm.get(m_id, {})
+            rc = bc.get(m_id, {})
+            jax_r = rt.get("jax_full_seq_eer_percent")
+            sw_r = rt.get("single_window_fp32_eer_percent")
+            mw_fp = rt.get("multi_window_fp32", {}).get("eer_percent")
+            mw_i8 = rt.get("multi_window_int8", {}).get("eer_percent")
+            cal_q = rc.get("vox1_o_qmf_eer")
+            e_rows.append(
+                f"| [`wq2012/{m_id}`](https://huggingface.co/wq2012/{m_id}) | "
+                f"{f2(jax_r)}% | {f2(sw_r)}% | **{f2(mw_fp)}%** / {f2(mw_i8)}% | "
+                f"**{f2(ro['vox1_o_fp32']['eer_percent'])}%** / **{f2(ro['vox1_o_int8']['eer_percent'])}%** | "
+                f"`{ro['cos_jax_onnx_fp32_mean']:.6f}` / `{ro['cos_jax_onnx_int8_mean']:.4f}` | "
+                f"{ro['fp32_size_mb']:.1f} / **{ro['int8_size_mb']:.1f} MB** | "
+                + (f"**{f2(cal_q)}%**" if cal_q is not None else "—")
+                + " |"
+            )
+        if e_rows:
+            out.append("<!-- BEGIN V090_EDGE_TABLE -->")
+            out.append(
+                "| Flagship Model (`VoxCeleb1-O`, `37,611` trials) | JAX Raw | TFLite 1-Win FP32 | "
+                "TFLite Multi-Win FP32 / INT8 | Dynamic ONNX FP32 / INT8 | "
+                "`cos(JAX, ONNX)` FP32 / INT8 | ONNX Size FP32 / INT8 | Bundled Zero-Vox1 QMF |"
+            )
+            out.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+            out.extend(e_rows)
+            out.append("<!-- END V090_EDGE_TABLE -->\n")
     return out
 
 
@@ -1015,6 +1164,8 @@ def render_section10_and_11(bench: dict, abl: dict, vox: dict, r2: dict, fps: di
         "univ_full_eres2conformer_v2_diar",
         "univ_full_eres2conformer_xl_diar",
         "univ_full_eres2conformer_xl_diar_adapt",
+        "univ_full_eres2conformer_base_diar",
+        "univ_full_eres2conformer_xl_vox2_diar",
         "univ_conformer_small_ge2e",
         "univ_ecapa_tdnn_small_ge2e",
         "univ_lstm_small_ge2e",

@@ -67,6 +67,8 @@ ALL_FLAGSHIP_ORDER = [
     "univ_full_eres2conformer_xl_diar",
     "univ_full_eres2conformer_xl_diar_pfas",
     "univ_full_eres2conformer_xl_diar_adapt",
+    "univ_full_eres2conformer_base_diar",
+    "univ_full_eres2conformer_xl_vox2_diar",
 ]
 TFLITE_REPOS = {
     "univ_full_conformer_large_arcface",
@@ -78,6 +80,8 @@ TFLITE_REPOS = {
     "univ_full_eres2conformer_v2_diar",
     "univ_full_eres2conformer_xl_diar",
     "univ_full_eres2conformer_xl_diar_adapt",
+    "univ_full_eres2conformer_base_diar",
+    "univ_full_eres2conformer_xl_vox2_diar",
     "univ_conformer_small_ge2e",
     "univ_lstm_small_ge2e",
     "univ_ecapa_tdnn_small_ge2e",
@@ -192,7 +196,7 @@ def main(paper_dir: str) -> None:
     pfas_sweep = load("pfas_hparam_sweep.json")
 
     ex = bench["experiments"]
-    assert len(ex) in (44, 48, 49, 50, 55, 58, 59), len(ex)
+    assert len(ex) in (44, 48, 49, 50, 55, 58, 59, 60, 61), len(ex)
     controlled_ex = {k: v for k, v in ex.items() if not k.startswith("univ_full_")}
     assert len(controlled_ex) == 44, len(controlled_ex)
     FLAGSHIP_ORDER = [m for m in ALL_FLAGSHIP_ORDER if m in ex]
@@ -873,6 +877,8 @@ def main(paper_dir: str) -> None:
         ("tfliteVtwoDiar", "univ_full_eres2conformer_v2_diar"),
         ("tfliteXlDiar", "univ_full_eres2conformer_xl_diar"),
         ("tfliteXlAdapt", "univ_full_eres2conformer_xl_diar_adapt"),
+        ("tfliteBaseDiar", "univ_full_eres2conformer_base_diar"),
+        ("tfliteXlVoxTwo", "univ_full_eres2conformer_xl_vox2_diar"),
     ):
         fte = ex.get(fmid, {}).get("tflite_eval", {})
         if fte:
@@ -968,6 +974,105 @@ def main(paper_dir: str) -> None:
     if "univ_subsampled_5788_4600steps" in md_ctrl:
         m46 = md_ctrl["univ_subsampled_5788_4600steps"]
         add_mde_nums(nums, "matchedFortySix", m46["multi_domain_eval"])
+
+    # --- v0.9.0 macros: 4-Corpus NIST DER, Dynamic ONNX, Multi-Window TFLite, Strict Zero-Vox1 ---
+    v090_der_path = os.path.join(PM, "v090_diarization_der_results.json")
+    v090_der = load("v090_diarization_der_results.json") if os.path.isfile(v090_der_path) else None
+    v090_edge_path = os.path.join(PM, "v090_onnx_and_tflite_mw_results.json")
+    v090_edge = load("v090_onnx_and_tflite_mw_results.json") if os.path.isfile(v090_edge_path) else None
+
+    if v090_der is not None:
+        der_models = v090_der.get("models", {})
+        nums.append(macro_def("vNineDerNumModels", str(len(der_models))))
+        for pref, mid_d in (
+            ("derEcapa", "univ_full_ecapa_c1024_arcface"),
+            ("derResnet", "univ_full_resnet34_arcface"),
+            ("derConfL", "univ_full_conformer_large_arcface"),
+            ("derEresL", "univ_full_eres2conformer_large"),
+            ("derVtwoL", "univ_full_eres2conformer_v2_large"),
+            ("derXlZs", "univ_full_eres2conformer_xl"),
+            ("derVtwoDiar", "univ_full_eres2conformer_v2_diar"),
+            ("derXlDiar", "univ_full_eres2conformer_xl_diar"),
+            ("derXlAdapt", "univ_full_eres2conformer_xl_diar_adapt"),
+            ("derBaseDiar", "univ_full_eres2conformer_base_diar"),
+            ("derXlVoxTwo", "univ_full_eres2conformer_xl_vox2_diar"),
+        ):
+            if mid_d not in der_models:
+                continue
+            rm = der_models[mid_d]
+            nums.append(macro_def(pref + "Ch", f2(rm["callhome"]["oracle_vad_auto_k_c025_noovl"]["der_percent"])))
+            nums.append(macro_def(pref + "Fi", f2(rm["fisher"]["oracle_vad_auto_k_c025_noovl"]["der_percent"])))
+            nums.append(macro_def(pref + "Ami", f2(rm["ami"]["oracle_vad_auto_k_c025_noovl"]["der_percent"])))
+            nums.append(macro_def(pref + "Icsi", f2(rm["icsi"]["oracle_vad_auto_k_c025_noovl"]["der_percent"])))
+            nums.append(macro_def(pref + "MacroAuto", f2(rm["macro_4corpus"]["oracle_vad_auto_k_der_percent"])))
+            nums.append(macro_def(pref + "MacroOracle", f2(rm["macro_4corpus"]["oracle_vad_oracle_k_der_percent"])))
+
+    if v090_edge is not None:
+        od = v090_edge.get("onnx_dynamic", {})
+        tm = v090_edge.get("tflite_multi_window", {})
+        bc = v090_edge.get("bundled_calibration", {})
+        nums.append(macro_def("vNineOnnxNumModels", str(len(od))))
+        nums.append(macro_def("vNineCalibNumModels", str(len(bc))))
+        for pref, mid_e in (
+            ("edgeEcapa", "univ_full_ecapa_c1024_arcface"),
+            ("edgeResnet", "univ_full_resnet34_arcface"),
+            ("edgeVtwoDiar", "univ_full_eres2conformer_v2_diar"),
+            ("edgeXl", "univ_full_eres2conformer_xl"),
+            ("edgeXlAdapt", "univ_full_eres2conformer_xl_diar_adapt"),
+            ("edgeBaseDiar", "univ_full_eres2conformer_base_diar"),
+            ("edgeXlVoxTwo", "univ_full_eres2conformer_xl_vox2_diar"),
+        ):
+            if mid_e in od:
+                ro = od[mid_e]
+                nums.append(macro_def(pref + "OnnxFpEer", f2(ro["vox1_o_fp32"]["eer_percent"])))
+                nums.append(macro_def(pref + "OnnxIntEer", f2(ro["vox1_o_int8"]["eer_percent"])))
+                nums.append(macro_def(pref + "OnnxFpMB", f2(ro["fp32_size_mb"])))
+                nums.append(macro_def(pref + "OnnxIntMB", f2(ro["int8_size_mb"])))
+            if mid_e in tm:
+                rt = tm[mid_e]
+                nums.append(macro_def(pref + "TflMwFpEer", f2(rt["multi_window_fp32"]["eer_percent"])))
+                nums.append(macro_def(pref + "TflMwIntEer", f2(rt["multi_window_int8"]["eer_percent"])))
+                sw_v = rt.get("single_window_fp32_eer_percent")
+                if sw_v is not None:
+                    nums.append(macro_def(pref + "TflSwFpEer", f2(sw_v)))
+            if mid_e in bc:
+                rc = bc[mid_e]
+                nums.append(macro_def(pref + "CalibQmfEer", f2(rc["vox1_o_qmf_eer"])))
+
+    for pref, mid_z in (
+        ("flagBaseDiar", "univ_full_eres2conformer_base_diar"),
+        ("flagXlVoxTwo", "univ_full_eres2conformer_xl_vox2_diar"),
+    ):
+        oeh_p = os.path.join(PM, mid_z, "vox1_oeh_eval_results.json")
+        if mid_z in fm:
+            mz = fm[mid_z]
+            obz = mz["official_benchmarks"]
+            nums.append(macro_def(pref + "ParamsM", f"{int(mz['num_parameters']) / 1e6:.2f}"))
+            nums.append(macro_def(pref + "Steps", f"{int(mz['num_steps']):,}"))
+            nums.append(macro_def(pref + "VoxRaw", f2(obz["voxceleb1_o"]["eer_percent"])))
+            nums.append(macro_def(pref + "VoxQmf", f2(obz["voxceleb1_o"]["qmf"]["eer_percent"])))
+            nums.append(macro_def(pref + "VoxDcf", f4(obz["voxceleb1_o"]["min_dcf_001"])))
+            cn_me_z = obz["cnceleb_e"]["multi_enroll_map"].get("as_norm", obz["cnceleb_e"]["multi_enroll_map"])["eer_percent"]
+            nums.append(macro_def(pref + "CnQmf", f2(obz["cnceleb_e"]["qmf"]["eer_percent"])))
+            nums.append(macro_def(pref + "CnMulti", f2(cn_me_z)))
+            ls_3_z = obz["librispeech_test_clean"]["multi_enroll_3utt"].get("as_norm", obz["librispeech_test_clean"]["multi_enroll_3utt"])["eer_percent"]
+            nums.append(macro_def(pref + "LsQmf", f2(obz["librispeech_test_clean"]["qmf"]["eer_percent"])))
+            nums.append(macro_def(pref + "LsMulti", f2(ls_3_z)))
+            dbz = mz.get("diarization_benchmarks", {})
+            if dbz:
+                nums.append(macro_def(pref + "MacroWsQmf", f2(dbz["macro_averages"]["macro_4corpus_within_session"]["qmf"]["eer_percent"])))
+                nums.append(macro_def(pref + "FisherWsQmf", f2(dbz["suites"]["fisher_test_within_session"]["qmf"]["eer_percent"])))
+                nums.append(macro_def(pref + "CallhomeWsQmf", f2(dbz["suites"]["callhome_test_within_session"]["qmf"]["eer_percent"])))
+                nums.append(macro_def(pref + "AmiWsQmf", f2(dbz["suites"]["ami_test_within_session"]["qmf"]["eer_percent"])))
+        if os.path.isfile(oeh_p):
+            with open(oeh_p, "r", encoding="utf-8") as f_oeh:
+                oeh = json.load(f_oeh)
+            prots = oeh.get("protocols", {})
+            for sk, spref in (("voxceleb1_o", "VoxO"), ("voxceleb1_e", "VoxE"), ("voxceleb1_h", "VoxH")):
+                if sk in prots:
+                    nums.append(macro_def(pref + spref + "Raw", f2(prots[sk]["raw"]["eer_percent"])))
+                    nums.append(macro_def(pref + spref + "Asn", f2(prots[sk]["as_norm"]["eer_percent"])))
+                    nums.append(macro_def(pref + spref + "Dcf", f4(prots[sk]["raw"]["min_dcf_001"])))
 
     emit(os.path.join(out_dir, "numbers.tex"), "".join(nums))
 
@@ -1614,6 +1719,8 @@ def main(paper_dir: str) -> None:
         "univ_full_eres2conformer_v2_diar",
         "univ_full_eres2conformer_xl_diar",
         "univ_full_eres2conformer_xl_diar_adapt",
+        "univ_full_eres2conformer_base_diar",
+        "univ_full_eres2conformer_xl_vox2_diar",
     ):
         te = ex.get(fmid, {}).get("tflite_eval", {})
         if te:
@@ -1796,6 +1903,19 @@ def main(paper_dir: str) -> None:
                     rel_m[rmid]["diarization_benchmarks"]["macro_averages"],
                     True,
                 ))
+        for rlbl, rmid in (
+            ("eres2conformer\\_base\\_diar$^{\\dagger}$", "univ_full_eres2conformer_base_diar"),
+            ("eres2conformer\\_xl\\_vox2\\_diar$^{\\dagger}$", "univ_full_eres2conformer_xl_vox2_diar"),
+        ):
+            if rmid in fm and "diarization_benchmarks" in fm[rmid]:
+                d_entries.append((
+                    f"\\href{{https://huggingface.co/wq2012/{rmid}}}{{\\texttt{{{rlbl}}}}}",
+                    "7 (22.9k, 0-V1)",
+                    fm[rmid]["official_benchmarks"]["voxceleb1_o"]["qmf"]["eer_percent"],
+                    fm[rmid]["diarization_benchmarks"]["suites"],
+                    fm[rmid]["diarization_benchmarks"]["macro_averages"],
+                    True,
+                ))
         if fus_m and "diarization_benchmarks" in fus_m:
             nf_v8 = len(fus_m.get("models", []))
             d_entries.append((
@@ -1904,6 +2024,137 @@ def main(paper_dir: str) -> None:
                     + "\n".join(dalines) + "\n\\bottomrule\n\\end{tabular}\n"
                 )
                 emit(os.path.join(out_dir, "table_diarization_ablation.tex"), datbl)
+
+    # ---------------------------------------- v0.9.0 Table: Real 4-Corpus NIST DER
+    if v090_der is not None:
+        der_models_t = v090_der.get("models", {})
+        der_order = [
+            ("Conformer-Large (3-corp)", "univ_full_conformer_large_arcface", False),
+            ("ECAPA-c1024 (3-corp)", "univ_full_ecapa_c1024_arcface", False),
+            ("SE-ResNet-34 (3-corp)", "univ_full_resnet34_arcface", False),
+            ("ERes2Conf-Large (3-corp)", "univ_full_eres2conformer_large", False),
+            ("ERes2Conf-V2-Large (3-corp)", "univ_full_eres2conformer_v2_large", False),
+            ("ERes2Conf-XL (3-corp)", "univ_full_eres2conformer_xl", False),
+            ("ERes2Conf-Base-Diar (7-corp, 0-Vox1, 7.25M)", "univ_full_eres2conformer_base_diar", True),
+            ("ERes2Conf-V2-Diar (7-corp)", "univ_full_eres2conformer_v2_diar", True),
+            ("ERes2Conf-XL-Diar (7-corp)", "univ_full_eres2conformer_xl_diar", True),
+            ("ERes2Conf-XL-Diar-Adapt (7-corp)", "univ_full_eres2conformer_xl_diar_adapt", True),
+            ("ERes2Conf-XL-Vox2-Diar (7-corp, 0-Vox1)", "univ_full_eres2conformer_xl_vox2_diar", True),
+        ]
+        der_rows = [(lbl, mid_d, is_d, der_models_t[mid_d]) for lbl, mid_d, is_d in der_order if mid_d in der_models_t]
+        if der_rows:
+            min_ch = min(round(r[3]["callhome"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in der_rows)
+            min_fi = min(round(r[3]["fisher"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in der_rows)
+            min_am = min(round(r[3]["ami"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in der_rows)
+            min_ic = min(round(r[3]["icsi"]["oracle_vad_auto_k_c025_noovl"]["der_percent"], 2) for r in der_rows)
+            min_ma = min(round(r[3]["macro_4corpus"]["oracle_vad_auto_k_der_percent"], 2) for r in der_rows)
+            min_mo = min(round(r[3]["macro_4corpus"]["oracle_vad_oracle_k_der_percent"], 2) for r in der_rows)
+            dlines_r = []
+            prev_d = False
+            for idx_r, (lbl, mid_d, is_d, rm) in enumerate(der_rows):
+                if idx_r > 0 and is_d and not prev_d:
+                    dlines_r.append("\\midrule")
+                prev_d = is_d
+                ch_v = rm["callhome"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                fi_v = rm["fisher"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                am_v = rm["ami"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                ic_v = rm["icsi"]["oracle_vad_auto_k_c025_noovl"]["der_percent"]
+                ma_v = rm["macro_4corpus"]["oracle_vad_auto_k_der_percent"]
+                mo_v = rm["macro_4corpus"]["oracle_vad_oracle_k_der_percent"]
+                st_v = rm["macro_4corpus"]["oracle_vad_strict_der_percent"]
+
+                def _bd(v: float, mv: float) -> str:
+                    return f"\\textbf{{{f2(v)}}}" if round(v, 2) == mv else f2(v)
+
+                dlines_r.append(
+                    f"\\href{{https://huggingface.co/wq2012/{mid_d}}}{{{lbl}}} & "
+                    f"{_bd(ch_v, min_ch)} & {_bd(fi_v, min_fi)} & {_bd(am_v, min_am)} & "
+                    f"{_bd(ic_v, min_ic)} & {_bd(ma_v, min_ma)} & {_bd(mo_v, min_mo)} & {f2(st_v)} \\\\"
+                )
+            der_tbl = (
+                "\\begin{tabular}{@{}lccccccc@{}}\n\\toprule\n"
+                "\\textbf{Speaker Encoder} & \\textbf{CallHome} & \\textbf{Fisher} & "
+                "\\textbf{AMI} & \\textbf{ICSI} & \\textbf{Macro Auto-$K$} & "
+                "\\textbf{Macro Oracle-$K$} & \\textbf{Strict 0.00s} \\\\\n"
+                " & (20 conv.) & (20 conv.) & (16 mtg.) & (3 mtg.) & (0.25s, no-ovl) & (0.25s, no-ovl) & (w/ overlap) \\\\\n\\midrule\n"
+                + "\n".join(dlines_r) + "\n\\bottomrule\n\\end{tabular}\n"
+            )
+            emit(os.path.join(out_dir, "table_diarization_der.tex"), der_tbl)
+
+    # ------------------------- v0.9.0 Table: Dynamic ONNX vs. Multi-Window TFLite
+    if v090_edge is not None:
+        od = v090_edge.get("onnx_dynamic", {})
+        tm = v090_edge.get("tflite_multi_window", {})
+        edge_order = [
+            ("ECAPA-c1024 (14.9M)", "univ_full_ecapa_c1024_arcface"),
+            ("SE-ResNet-34 (24.6M)", "univ_full_resnet34_arcface"),
+            ("ERes2Conf-Base-Diar (7.25M)", "univ_full_eres2conformer_base_diar"),
+            ("ERes2Conf-V2-Diar (36.3M)", "univ_full_eres2conformer_v2_diar"),
+            ("ERes2Conf-XL (64.4M)", "univ_full_eres2conformer_xl"),
+            ("ERes2Conf-XL-Diar-Adapt (64.4M)", "univ_full_eres2conformer_xl_diar_adapt"),
+            ("ERes2Conf-XL-Vox2-Diar (64.4M)", "univ_full_eres2conformer_xl_vox2_diar"),
+        ]
+        elines_o = []
+        for lbl, mid_e in edge_order:
+            if mid_e not in od:
+                continue
+            ro = od[mid_e]
+            rt = tm.get(mid_e, {})
+            jax_r = rt.get("jax_full_seq_eer_percent")
+            sw_r = rt.get("single_window_fp32_eer_percent")
+            mw_fp = rt.get("multi_window_fp32", {}).get("eer_percent")
+            mw_i8 = rt.get("multi_window_int8", {}).get("eer_percent")
+            jax_s = f2(jax_r) if jax_r is not None else "---"
+            sw_s = f2(sw_r) if sw_r is not None else "---"
+            mw_s = f"{f2(mw_fp)}/{f2(mw_i8)}" if (mw_fp is not None and mw_i8 is not None) else "---"
+            elines_o.append(
+                f"\\href{{https://huggingface.co/wq2012/{mid_e}}}{{{lbl}}} & {jax_s} & "
+                f"{sw_s} & {mw_s} & "
+                f"\\textbf{{{f2(ro['vox1_o_fp32']['eer_percent'])}}}/{f2(ro['vox1_o_int8']['eer_percent'])} & "
+                f"{ro['cos_jax_onnx_fp32_mean']:.6f}/{ro['cos_jax_onnx_int8_mean']:.4f} & "
+                f"{ro['fp32_size_mb']:.1f}/{ro['int8_size_mb']:.1f} \\\\"
+            )
+        if elines_o:
+            etbl = (
+                "\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n"
+                "\\textbf{Model (Params)} & \\textbf{JAX} & \\textbf{TFLite 1-Win} & "
+                "\\textbf{TFLite Multi-Win} & \\textbf{ONNX Dynamic} & \\textbf{cos(JAX,ONNX)} & "
+                "\\textbf{ONNX Size} \\\\\n"
+                " & (Raw) & (FP32) & (FP32/INT8) & (FP32/INT8) & (FP32/INT8) & (FP32/INT8 MB) \\\\\n\\midrule\n"
+                + "\n".join(elines_o) + "\n\\bottomrule\n\\end{tabular}\n"
+            )
+            emit(os.path.join(out_dir, "table_onnx_tflite_v090.tex"), etbl)
+
+    # ---------------------- v0.9.0 Table: Strict Zero-Vox1 VoxCeleb1-O / E / H
+    oeh_lines = []
+    for lbl, mid_z in (
+        ("Base-Diar (7.25M, 0-V1)", "univ_full_eres2conformer_base_diar"),
+        ("XL-Vox2-Diar (64.4M, 0-V1)", "univ_full_eres2conformer_xl_vox2_diar"),
+    ):
+        oeh_p = os.path.join(PM, mid_z, "vox1_oeh_eval_results.json")
+        if not os.path.isfile(oeh_p):
+            continue
+        with open(oeh_p, "r", encoding="utf-8") as f_oeh:
+            oeh = json.load(f_oeh)
+        p = oeh.get("protocols", {})
+        if not all(k in p for k in ("voxceleb1_o", "voxceleb1_e", "voxceleb1_h")):
+            continue
+        vo, ve, vh = p["voxceleb1_o"], p["voxceleb1_e"], p["voxceleb1_h"]
+        oeh_lines.append(
+            f"\\href{{https://huggingface.co/wq2012/{mid_z}}}{{{lbl}}} & "
+            f"{f2(vo['raw']['eer_percent'])}/{f2(vo['as_norm']['eer_percent'])} ({vo['as_norm']['min_dcf_001']:.3f}) & "
+            f"{f2(ve['raw']['eer_percent'])}/{f2(ve['as_norm']['eer_percent'])} ({ve['as_norm']['min_dcf_001']:.3f}) & "
+            f"{f2(vh['raw']['eer_percent'])}/{f2(vh['as_norm']['eer_percent'])} ({vh['raw']['min_dcf_001']:.3f}) \\\\"
+        )
+    if oeh_lines:
+        oeh_tbl = (
+            "\\begin{tabular}{@{}lccc@{}}\n\\toprule\n"
+            "\\textbf{Strict Zero-Vox1 Model} & \\textbf{VoxCeleb1-O} (37.6k) & "
+            "\\textbf{VoxCeleb1-E} (579.8k) & \\textbf{VoxCeleb1-H} (550.9k) \\\\\n"
+            " & Raw/ASN (DCF$_{.01}$) & Raw/ASN (DCF$_{.01}$) & Raw/ASN (DCF$_{.01}$) \\\\\n\\midrule\n"
+            + "\n".join(oeh_lines) + "\n\\bottomrule\n\\end{tabular}\n"
+        )
+        emit(os.path.join(out_dir, "table_vox1_oeh.tex"), oeh_tbl)
 
     print(f"Wrote generated LaTeX to {out_dir}")
     print(f"  Spearman(pooled, Vox1-O subset) = {rho:.3f} (p={pval:.3e}); Spearman(in-VOX, Vox1-O) = {rho_v:.3f} (p={pval_v:.3e})")

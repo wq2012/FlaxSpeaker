@@ -1,9 +1,9 @@
-"""HuggingFace `transformers` and `safetensors` integration for FlaxSpeaker v0.8.0.
+"""HuggingFace `transformers` and `safetensors` integration for FlaxSpeaker v0.9.0.
 
-All 59 pretrained models (44 controlled ablation models + 15 full-data SOTA universal
-and diarization flagship models) are hosted on the Hugging Face Hub at
-`https://huggingface.co/wq2012/<model_id>` and grouped in the FlaxSpeaker collection:
-https://huggingface.co/collections/wq2012/flaxspeaker
+All 61 pretrained models (44 controlled ablation models + 17 full-data SOTA universal,
+diarization, and strict zero-VoxCeleb1 flagship models) are hosted on the Hugging Face
+Hub at `https://huggingface.co/wq2012/<model_id>` and grouped in the FlaxSpeaker
+collection: https://huggingface.co/collections/wq2012/flaxspeaker
 
 Provides:
 - `FlaxSpeakerConfig(PretrainedConfig)`: HuggingFace-compatible configuration class
@@ -26,7 +26,50 @@ import jax.numpy as jnp
 import numpy as np
 from safetensors.flax import load_file as load_safetensors
 from safetensors.flax import save_file as save_safetensors
-from transformers import AutoConfig, PretrainedConfig
+
+try:
+    from transformers import AutoConfig, PretrainedConfig
+
+    _HAS_TRANSFORMERS = True
+except ImportError:
+    AutoConfig = None  # type: ignore[assignment]
+    _HAS_TRANSFORMERS = False
+
+    class PretrainedConfig:  # type: ignore[no-redef]
+        """Minimal JSON-backed fallback when `transformers` is not installed."""
+
+        model_type: str = ""
+
+        def __init__(self, **kwargs: Any) -> None:
+            for k, v in kwargs.items():
+                setattr(self, k, v)
+
+        def to_dict(self) -> dict[str, Any]:
+            out = {
+                k: v
+                for k, v in self.__dict__.items()
+                if not k.startswith("_")
+            }
+            if self.model_type:
+                out.setdefault("model_type", self.model_type)
+            return out
+
+        def save_pretrained(self, save_directory: str) -> None:
+            os.makedirs(save_directory, exist_ok=True)
+            cfg_path = os.path.join(save_directory, "config.json")
+            with open(cfg_path, "w", encoding="utf-8") as f:
+                json.dump(self.to_dict(), f, indent=2)
+
+        @classmethod
+        def from_pretrained(cls, pretrained_model_name_or_path: str, **_: Any):
+            cfg_path = (
+                pretrained_model_name_or_path
+                if os.path.isfile(pretrained_model_name_or_path)
+                else os.path.join(pretrained_model_name_or_path, "config.json")
+            )
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return cls(**data)
 
 from flaxspeaker import configs
 from flaxspeaker import evaluation
@@ -96,6 +139,8 @@ CONTROLLED_ABLATION_MODEL_IDS: tuple[str, ...] = (
 FULL_DATA_FLAGSHIP_IDS: tuple[str, ...] = (
     "univ_full_eres2conformer_xl_diar_adapt",
     "univ_full_eres2conformer_xl_diar_pfas",
+    "univ_full_eres2conformer_xl_vox2_diar",
+    "univ_full_eres2conformer_base_diar",
     "univ_full_eres2conformer_xl_diar",
     "univ_full_eres2conformer_v2_diar",
     "univ_full_eres2conformer_xl",
@@ -210,10 +255,11 @@ class FlaxSpeakerConfig(PretrainedConfig):
         return cfg
 
 
-try:
-    AutoConfig.register("flaxspeaker", FlaxSpeakerConfig)
-except ValueError:
-    pass
+if _HAS_TRANSFORMERS and AutoConfig is not None:
+    try:
+        AutoConfig.register("flaxspeaker", FlaxSpeakerConfig)
+    except ValueError:
+        pass
 
 
 class FlaxSpeakerModel:
@@ -241,6 +287,10 @@ class FlaxSpeakerModel:
             lambda vars_d, x: self.state.apply_fn(vars_d, x)
         )
         self.eval_results: Optional[dict[str, Any]] = None
+        self.model_dir: Optional[str] = None
+        self.cohort_embeddings: Optional[np.ndarray] = None
+        self.calibration: Optional[dict[str, Any]] = None
+        self._qmf_calibrator: Optional[scoring.QualityMeasureCalibrator] = None
 
     @property
     def params(self) -> dict[str, Any]:
@@ -373,6 +423,209 @@ class FlaxSpeakerModel:
             jnp.asarray(feats, dtype=jnp.float32), self.state, slide_cfg
         )
         return np.asarray(emb, dtype=np.float32)
+
+    def extract_embeddings_batch(
+        self,
+        audios_or_paths: Sequence[Union[str, np.ndarray]],
+        *,
+        batch_size: int = 32,
+        full_sequence: Optional[bool] = None,
+        apply_vad: Optional[bool] = None,
+        vad_top_db: Optional[float] = None,
+        vad_snr_margin_db: Optional[float] = None,
+        return_frame_counts: bool = False,
+    ) -> Union[np.ndarray, tuple[np.ndarray, np.ndarray]]:
+        """Batch-extract speaker embeddings with length bucketing to prevent JIT recompilation."""
+        items = list(audios_or_paths)
+        if not items:
+            empty = np.zeros(
+                (0, int(self.exp_config.model.output_embedding_dim)),
+                dtype=np.float32,
+            )
+            if return_frame_counts:
+                return empty, np.zeros((0,), dtype=np.int32)
+            return empty
+
+        active_frontend = self.resolve_frontend(
+            apply_vad=apply_vad,
+            vad_top_db=vad_top_db,
+            vad_snr_margin_db=vad_snr_margin_db,
+        )
+        feat_list: list[np.ndarray] = []
+        frame_counts: list[int] = []
+        for item in items:
+            if isinstance(item, str):
+                feats = active_frontend.extract_from_file(item)
+            else:
+                feats = active_frontend.extract_from_waveform(item)
+            feat_list.append(np.asarray(feats, dtype=np.float32))
+            frame_counts.append(int(feats.shape[0]))
+
+        use_full_seq = (
+            bool(full_sequence)
+            if full_sequence is not None
+            else bool(
+                self.exp_config.eval.full_sequence_inference
+                and self.exp_config.model.full_sequence_inference
+            )
+        )
+        eval_cfg = self.exp_config
+        if use_full_seq != bool(
+            self.exp_config.eval.full_sequence_inference
+            and self.exp_config.model.full_sequence_inference
+        ):
+            eval_cfg = dataclasses.replace(
+                self.exp_config,
+                model=dataclasses.replace(
+                    self.exp_config.model, full_sequence_inference=use_full_seq
+                ),
+                eval=dataclasses.replace(
+                    self.exp_config.eval, full_sequence_inference=use_full_seq
+                ),
+            )
+        embs = evaluation.encode_features_batch(
+            feat_list, self.state, eval_cfg, batch_size=batch_size
+        )
+        if return_frame_counts:
+            return embs, np.asarray(frame_counts, dtype=np.int32)
+        return embs
+
+    def load_calibration(self, directory: str) -> bool:
+        """Loads optional bundled `calibration.json` and `cohort_centroids.npz`."""
+        cal_path = os.path.join(directory, "calibration.json")
+        cohort_path = os.path.join(directory, "cohort_centroids.npz")
+        loaded = False
+        if os.path.isfile(cohort_path):
+            try:
+                with np.load(cohort_path, allow_pickle=False) as z:
+                    key = "cohort" if "cohort" in z else list(z.keys())[0]
+                    self.cohort_embeddings = np.asarray(
+                        z[key], dtype=np.float32
+                    )
+                loaded = True
+            except (OSError, ValueError):
+                self.cohort_embeddings = None
+        if os.path.isfile(cal_path):
+            try:
+                with open(cal_path, "r", encoding="utf-8") as f:
+                    self.calibration = json.load(f)
+                qmf_dict = (self.calibration or {}).get("qmf")
+                if isinstance(qmf_dict, dict) and "coef" in qmf_dict:
+                    self._qmf_calibrator = (
+                        scoring.QualityMeasureCalibrator.from_dict(qmf_dict)
+                    )
+                loaded = True
+            except (OSError, ValueError, KeyError):
+                self.calibration = None
+                self._qmf_calibrator = None
+        return loaded
+
+    def save_calibration(
+        self,
+        save_directory: str,
+        *,
+        cohort_embeddings: Optional[np.ndarray] = None,
+        qmf_calibrator: Optional[scoring.QualityMeasureCalibrator] = None,
+        as_norm_top_k: int = 300,
+        calibrated_threshold: Optional[float] = None,
+        raw_threshold: Optional[float] = None,
+        metadata: Optional[dict[str, Any]] = None,
+    ) -> None:
+        """Saves compact float16 cohort centroids and JSON QMF/AS-Norm calibration."""
+        os.makedirs(save_directory, exist_ok=True)
+        if cohort_embeddings is not None:
+            coh = np.asarray(cohort_embeddings, dtype=np.float32)
+            self.cohort_embeddings = coh
+            np.savez_compressed(
+                os.path.join(save_directory, "cohort_centroids.npz"),
+                cohort=coh.astype(np.float16),
+            )
+        cal_payload: dict[str, Any] = {
+            "as_norm_top_k": int(as_norm_top_k),
+            "has_cohort": cohort_embeddings is not None
+            or self.cohort_embeddings is not None,
+        }
+        if calibrated_threshold is not None:
+            cal_payload["calibrated_threshold"] = float(calibrated_threshold)
+        if raw_threshold is not None:
+            cal_payload["raw_threshold"] = float(raw_threshold)
+        if qmf_calibrator is not None:
+            self._qmf_calibrator = qmf_calibrator
+            cal_payload["qmf"] = qmf_calibrator.to_dict()
+        if metadata:
+            cal_payload["metadata"] = dict(metadata)
+        self.calibration = cal_payload
+        with open(
+            os.path.join(save_directory, "calibration.json"),
+            "w",
+            encoding="utf-8",
+        ) as f:
+            json.dump(cal_payload, f, indent=2)
+
+    def calibrate_score(
+        self,
+        raw_score: float,
+        enroll_emb: np.ndarray,
+        test_emb: np.ndarray,
+        *,
+        enroll_frames: Optional[int] = None,
+        test_frames: Optional[int] = None,
+    ) -> float:
+        """Applies bundled Top-K AS-Norm and optional QMF calibration to a raw score."""
+        score = float(raw_score)
+        c_mu_e: Optional[np.ndarray] = None
+        c_mu_t: Optional[np.ndarray] = None
+        c_sd_e: Optional[np.ndarray] = None
+        c_sd_t: Optional[np.ndarray] = None
+        if self.cohort_embeddings is not None and self.cohort_embeddings.shape[0] >= 2:
+            cos_dim = int(self.exp_config.model.embedding_dim)
+            e_vec = np.asarray(enroll_emb, dtype=np.float32).reshape(-1)[:cos_dim]
+            t_vec = np.asarray(test_emb, dtype=np.float32).reshape(-1)[:cos_dim]
+            e_vec = e_vec / max(float(np.linalg.norm(e_vec)), 1e-8)
+            t_vec = t_vec / max(float(np.linalg.norm(t_vec)), 1e-8)
+            coh = self.cohort_embeddings[:, :cos_dim]
+            coh_n = coh / np.maximum(
+                np.linalg.norm(coh, axis=1, keepdims=True), 1e-8
+            )
+            e_sims = coh_n @ e_vec
+            t_sims = coh_n @ t_vec
+            top_k = int((self.calibration or {}).get("as_norm_top_k", 300))
+            k_eff = min(max(1, top_k), int(coh_n.shape[0]))
+            e_top = np.partition(e_sims, -k_eff)[-k_eff:]
+            t_top = np.partition(t_sims, -k_eff)[-k_eff:]
+            mu_e = float(np.mean(e_top))
+            sd_e = max(float(np.std(e_top)), 1e-6)
+            mu_t = float(np.mean(t_top))
+            sd_t = max(float(np.std(t_top)), 1e-6)
+            score = float(0.5 * ((score - mu_e) / sd_e + (score - mu_t) / sd_t))
+            c_mu_e = np.asarray([mu_e], dtype=np.float64)
+            c_mu_t = np.asarray([mu_t], dtype=np.float64)
+            c_sd_e = np.asarray([sd_e], dtype=np.float64)
+            c_sd_t = np.asarray([sd_t], dtype=np.float64)
+
+        if self._qmf_calibrator is not None:
+            e_fr = (
+                np.asarray([enroll_frames], dtype=np.float64)
+                if enroll_frames is not None
+                else None
+            )
+            t_fr = (
+                np.asarray([test_frames], dtype=np.float64)
+                if test_frames is not None
+                else None
+            )
+            score = float(
+                self._qmf_calibrator.predict(
+                    np.asarray([score], dtype=np.float64),
+                    enroll_frames=e_fr,
+                    test_frames=t_fr,
+                    enroll_cohort_mean=c_mu_e,
+                    test_cohort_mean=c_mu_t,
+                    enroll_cohort_std=c_sd_e,
+                    test_cohort_std=c_sd_t,
+                )[0]
+            )
+        return score
 
     def score_embeddings(
         self,
@@ -565,35 +818,117 @@ class FlaxSpeakerModel:
         apply_vad: Optional[bool] = None,
         vad_top_db: Optional[float] = None,
         vad_snr_margin_db: Optional[float] = None,
+        calibrate: bool = False,
     ) -> float:
         """Compute verification similarity score between enrollment and test audio."""
-        t_emb = self.extract_embedding(
+        res = self.verify_decision(
+            enroll_audio,
             test_audio,
             full_sequence=full_sequence,
             apply_vad=apply_vad,
             vad_top_db=vad_top_db,
             vad_snr_margin_db=vad_snr_margin_db,
+            calibrate=calibrate,
         )
-        if isinstance(enroll_audio, (list, tuple)):
-            e_embs = [
-                self.extract_embedding(
-                    item,
-                    full_sequence=full_sequence,
-                    apply_vad=apply_vad,
-                    vad_top_db=vad_top_db,
-                    vad_snr_margin_db=vad_snr_margin_db,
-                )
-                for item in enroll_audio
-            ]
-            return self.score_embeddings(e_embs, t_emb)
-        e_emb = self.extract_embedding(
-            enroll_audio,
+        return float(res["score"])
+
+    def verify_decision(
+        self,
+        enroll_audio: Union[
+            str, np.ndarray, Sequence[Union[str, np.ndarray]]
+        ],
+        test_audio: Union[str, np.ndarray],
+        *,
+        threshold: Optional[float] = None,
+        full_sequence: Optional[bool] = None,
+        apply_vad: Optional[bool] = None,
+        vad_top_db: Optional[float] = None,
+        vad_snr_margin_db: Optional[float] = None,
+        calibrate: bool = False,
+    ) -> dict[str, Any]:
+        """Verify two recordings and return score, threshold, and boolean decision."""
+        if isinstance(enroll_audio, (str, np.ndarray)):
+            enroll_items: list[Union[str, np.ndarray]] = [enroll_audio]
+        else:
+            enroll_items = list(enroll_audio)
+        all_items = enroll_items + [test_audio]
+        embs, frame_counts = self.extract_embeddings_batch(
+            all_items,
             full_sequence=full_sequence,
             apply_vad=apply_vad,
             vad_top_db=vad_top_db,
             vad_snr_margin_db=vad_snr_margin_db,
+            return_frame_counts=True,
         )
-        return self.score_embeddings(e_emb, t_emb)
+        e_embs = [embs[i] for i in range(len(enroll_items))]
+        t_emb = embs[-1]
+        raw_score = self.score_embeddings(
+            e_embs[0] if len(e_embs) == 1 else e_embs, t_emb
+        )
+        is_cal = bool(
+            calibrate
+            and (
+                self.cohort_embeddings is not None
+                or self._qmf_calibrator is not None
+            )
+        )
+        if is_cal:
+            e_repr = (
+                e_embs[0]
+                if len(e_embs) == 1
+                else np.asarray(
+                    scoring.compute_speaker_centroid(
+                        jnp.stack(e_embs, axis=0)
+                    ),
+                    dtype=np.float32,
+                )
+            )
+            score = self.calibrate_score(
+                raw_score,
+                e_repr,
+                t_emb,
+                enroll_frames=int(np.mean(frame_counts[:-1])),
+                test_frames=int(frame_counts[-1]),
+            )
+        else:
+            score = raw_score
+
+        if threshold is not None:
+            thr = float(threshold)
+            thr_src = "explicit"
+        elif is_cal and isinstance(self.calibration, dict) and "calibrated_threshold" in self.calibration:
+            thr = float(self.calibration["calibrated_threshold"])
+            thr_src = "calibration.json"
+        else:
+            eer_thr = self.eer_threshold(num_enroll=len(enroll_items))
+            if eer_thr is not None:
+                thr = float(eer_thr)
+                thr_src = "eval_results.json"
+            elif isinstance(self.calibration, dict) and "raw_threshold" in self.calibration:
+                thr = float(self.calibration["raw_threshold"])
+                thr_src = "calibration.json"
+            else:
+                thr = 0.5
+                thr_src = "default"
+        return {
+            "score": float(score),
+            "raw_score": float(raw_score),
+            "threshold": float(thr),
+            "threshold_source": thr_src,
+            "same_speaker": bool(score >= thr),
+            "calibrated": is_cal,
+            "num_enroll": len(enroll_items),
+        }
+
+    def diarize(
+        self,
+        audio_or_path: Union[str, np.ndarray],
+        **kwargs: Any,
+    ) -> list[Any]:
+        """Run end-to-end speaker diarization on an audio file or waveform."""
+        from flaxspeaker import diarization
+
+        return diarization.diarize_audio(audio_or_path, self, **kwargs)
 
     def save_pretrained(
         self,
@@ -806,6 +1141,8 @@ class FlaxSpeakerModel:
                     model.eval_results = json.load(f)
             except (OSError, ValueError):
                 model.eval_results = None
+        model.model_dir = resolved_dir
+        model.load_calibration(resolved_dir)
         return model
 
 

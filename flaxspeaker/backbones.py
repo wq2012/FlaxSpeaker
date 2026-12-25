@@ -305,7 +305,9 @@ class ConformerConvModule(nn.Module):
                 )
             else:
                 mean = jnp.mean(h_g, axis=(1, 3), keepdims=True)
-                var = jnp.var(h_g, axis=(1, 3), keepdims=True)
+                var = jnp.mean(
+                    jnp.square(h_g - mean), axis=(1, 3), keepdims=True
+                )
             h = ((h_g - mean) * jax.lax.rsqrt(var + 1e-5)).reshape(
                 bsz, seq_len, self.dim
             )

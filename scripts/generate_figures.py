@@ -274,12 +274,12 @@ def draw_architecture_diagram(
         y_bot,
         4.35,
         h_bot,
-        "6. Edge Export & Open-Source Ecosystem",
-        f"{n_total_m} HF Hub Models + {n_tfl_b} TFLite FP32/INT8",
+        "6. Edge Export & Production Ecosystem",
+        f"{n_total_m} HF Hub Models + Dynamic ONNX & {n_tfl_b} TFLite",
         [
             f"Hugging Face Hub (wq2012/*): 44 Tier-1 + {n_flag_m} Tier-2 Flagships",
-            "jax2tf → SavedModel → TFLite FP32 / INT8 (1.8 s window)",
-            "Gradio demo (real inference) + tests.py CI (flake8 / pytype)",
+            "Dynamic (B,T,80) ONNX & Multi-Win TFLite + Calib.",
+            "flaxspeaker CLI (verify/diarize/export) + Gradio + 100-test CI",
         ],
         "#ECFEFF",
         "#06B6D4",
@@ -809,6 +809,8 @@ def draw_flagship_and_ablation_chart(
         ("XL-Diar Scr.", "univ_full_eres2conformer_xl_diar"),
         ("XL-Diar PFAS", "univ_full_eres2conformer_xl_diar_pfas"),
         ("XL-Diar Adapt", "univ_full_eres2conformer_xl_diar_adapt"),
+        ("Base-Diar 7M", "univ_full_eres2conformer_base_diar"),
+        ("XL-Vox2 0-V1", "univ_full_eres2conformer_xl_vox2_diar"),
     ):
         if k_opt in fm:
             model_rows.append((lbl_opt, k_opt))
@@ -1228,12 +1230,149 @@ def draw_diarization_sv_chart(
     plt.close(fig)
 
 
+def draw_v090_production_and_der_chart(
+    repo_root: str = REPO_ROOT,
+    paper_fig_dir: str = PAPER_FIG_DIR,
+) -> None:
+    """Draws Figure 5: v0.9.0 Real 4-Corpus NIST DER & Dynamic ONNX / Multi-Window TFLite."""
+    der_path = os.path.join(
+        repo_root, "pretrained_models", "v090_diarization_der_results.json"
+    )
+    edge_path = os.path.join(
+        repo_root, "pretrained_models", "v090_onnx_and_tflite_mw_results.json"
+    )
+    if not (os.path.isfile(der_path) and os.path.isfile(edge_path)):
+        return
+    with open(der_path, "r", encoding="utf-8") as f:
+        der_data = json.load(f).get("models", {})
+    with open(edge_path, "r", encoding="utf-8") as f:
+        edge_data = json.load(f)
+
+    os.makedirs(paper_fig_dir, exist_ok=True)
+    os.makedirs(os.path.join(repo_root, "resources"), exist_ok=True)
+    plt.close("all")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.35), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+
+    # Panel (a): 4-Corpus NIST DER (Oracle-VAD, Auto-K, 0.25s collar, no overlap)
+    der_specs = [
+        ("Conf-L\n(3-corp)", "univ_full_conformer_large_arcface"),
+        ("ECAPA\n(3-corp)", "univ_full_ecapa_c1024_arcface"),
+        ("ResNet34\n(3-corp)", "univ_full_resnet34_arcface"),
+        ("ERes2-L\n(3-corp)", "univ_full_eres2conformer_large"),
+        ("XL\n(3-corp)", "univ_full_eres2conformer_xl"),
+        ("Base-Diar\n(7.25M)", "univ_full_eres2conformer_base_diar"),
+        ("V2-Diar\n(36.3M)", "univ_full_eres2conformer_v2_diar"),
+        ("XL-Adapt\n(64.4M)", "univ_full_eres2conformer_xl_diar_adapt"),
+        ("XL-Vox2\n(0-Vox1)", "univ_full_eres2conformer_xl_vox2_diar"),
+    ]
+    d_rows = [(lbl, der_data[m]) for lbl, m in der_specs if m in der_data]
+    x = np.arange(len(d_rows))
+    w = 0.165
+    ch_v = [r[1]["callhome"]["oracle_vad_auto_k_c025_noovl"]["der_percent"] for r in d_rows]
+    fi_v = [r[1]["fisher"]["oracle_vad_auto_k_c025_noovl"]["der_percent"] for r in d_rows]
+    am_v = [r[1]["ami"]["oracle_vad_auto_k_c025_noovl"]["der_percent"] for r in d_rows]
+    ic_v = [r[1]["icsi"]["oracle_vad_auto_k_c025_noovl"]["der_percent"] for r in d_rows]
+    ma_v = [r[1]["macro_4corpus"]["oracle_vad_auto_k_der_percent"] for r in d_rows]
+
+    ax1.bar(x - 2 * w, ch_v, w, label="CallHome (8kHz)", color="#2563EB")
+    ax1.bar(x - w, fi_v, w, label="Fisher (8kHz)", color="#0EA5E9")
+    ax1.bar(x, am_v, w, label="AMI (16kHz)", color="#D97706")
+    ax1.bar(x + w, ic_v, w, label="ICSI (7-spk)", color="#7C3AED")
+    b_ma = ax1.bar(x + 2 * w, ma_v, w, label="4-Corpus Macro", color="#16A34A", edgecolor="#14532D", lw=0.6)
+    for b in b_ma:
+        ax1.text(
+            b.get_x() + b.get_width() / 2,
+            b.get_height() + 0.35,
+            f"{b.get_height():.2f}",
+            ha="center",
+            va="bottom",
+            rotation=90,
+            fontsize=6.4,
+            fontweight="bold",
+            color="#14532D",
+        )
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([r[0] for r in d_rows], fontsize=6.8)
+    ax1.set_ylabel("NIST DER (%) [Lower is Better]", fontsize=9.0)
+    ax1.set_title(
+        "(a) End-to-End 4-Corpus NIST DER (59 sessions, 16.83 h, Auto-K)",
+        fontsize=9.2,
+        fontweight="bold",
+    )
+    ax1.set_ylim(0, max(ic_v + ma_v) + 4.0)
+    ax1.legend(fontsize=6.9, loc="upper right", ncol=2, framealpha=0.92)
+    ax1.grid(axis="y", alpha=0.25)
+
+    # Panel (b): Dynamic ONNX vs. Multi-Window TFLite vs. Single-Window TFLite on VoxCeleb1-O
+    od = edge_data.get("onnx_dynamic", {})
+    tm = edge_data.get("tflite_multi_window", {})
+    e_specs = [
+        ("ECAPA\n14.9M", "univ_full_ecapa_c1024_arcface"),
+        ("ResNet34\n24.6M", "univ_full_resnet34_arcface"),
+        ("Base-Diar\n7.25M", "univ_full_eres2conformer_base_diar"),
+        ("V2-Diar\n36.3M", "univ_full_eres2conformer_v2_diar"),
+        ("XL-Adapt\n64.4M", "univ_full_eres2conformer_xl_diar_adapt"),
+        ("XL\n64.4M", "univ_full_eres2conformer_xl"),
+        ("XL-Vox2\n64.4M", "univ_full_eres2conformer_xl_vox2_diar"),
+    ]
+    e_rows = [(lbl, od[m], tm.get(m, {})) for lbl, m in e_specs if m in od]
+    xe = np.arange(len(e_rows))
+    we = 0.20
+    sw_v = [float(r[2].get("single_window_fp32_eer_percent") or 0.0) for r in e_rows]
+    mw_v = [float(r[2].get("multi_window_int8", {}).get("eer_percent") or 0.0) for r in e_rows]
+    on_v = [float(r[1]["vox1_o_int8"]["eer_percent"]) for r in e_rows]
+    jx_v = [float(r[2].get("jax_full_seq_eer_percent") or r[1]["vox1_o_fp32"]["eer_percent"]) for r in e_rows]
+
+    b1 = ax2.bar(xe - 1.5 * we, sw_v, we, label="TFLite 1-Win (1.8s)", color="#94A3B8")
+    b2 = ax2.bar(xe - 0.5 * we, mw_v, we, label="TFLite Multi-Win INT8", color="#F59E0B")
+    b3 = ax2.bar(xe + 0.5 * we, on_v, we, label="Dynamic ONNX INT8 (0-JAX)", color="#2563EB")
+    b4 = ax2.bar(xe + 1.5 * we, jx_v, we, label="Full-Seq JAX FP32", color="#16A34A")
+    for bars, col in ((b1, "#475569"), (b2, "#92400E"), (b3, "#1D4ED8"), (b4, "#14532D")):
+        for b in bars:
+            if b.get_height() > 0:
+                ax2.text(
+                    b.get_x() + b.get_width() / 2,
+                    b.get_height() + 0.12,
+                    f"{b.get_height():.2f}",
+                    ha="center",
+                    va="bottom",
+                    rotation=90,
+                    fontsize=6.2,
+                    fontweight="bold",
+                    color=col,
+                )
+    ax2.set_xticks(xe)
+    ax2.set_xticklabels([r[0] for r in e_rows], fontsize=7.0)
+    ax2.set_ylabel("VoxCeleb1-O Raw EER (%) [Lower is Better]", fontsize=9.0)
+    ax2.set_title(
+        "(b) Closing the On-Device Deployment Gap (VoxCeleb1-O, 37,611 trials)",
+        fontsize=9.2,
+        fontweight="bold",
+    )
+    ax2.set_ylim(0, max(sw_v + on_v) + 1.2)
+    ax2.legend(fontsize=7.0, loc="upper right", framealpha=0.92)
+    ax2.grid(axis="y", alpha=0.25)
+
+    plt.tight_layout()
+    fig.savefig(
+        os.path.join(paper_fig_dir, "fig5_v090_production_der.pdf"),
+        bbox_inches="tight",
+    )
+    fig.savefig(
+        os.path.join(repo_root, "resources", "v090_production_der.png"),
+        bbox_inches="tight",
+        dpi=250,
+    )
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description=(
             "Generate the FlaxSpeaker paper figures (fig1_architecture.pdf, "
-            "fig2_benchmarks.pdf, fig3_flagships.pdf, fig4_diarization_sv.pdf) "
-            "and repository PNGs."
+            "fig2_benchmarks.pdf, fig3_flagships.pdf, fig4_diarization_sv.pdf, "
+            "fig5_v090_production_der.pdf) and repository PNGs."
         )
     )
     parser.add_argument(
@@ -1258,7 +1397,8 @@ if __name__ == "__main__":
     )
     draw_flagship_and_ablation_chart(args.repo_root, args.paper_fig_dir)
     draw_diarization_sv_chart(args.repo_root, args.paper_fig_dir)
+    draw_v090_production_and_der_chart(args.repo_root, args.paper_fig_dir)
     print(
         "Generated fig1_architecture.pdf, fig2_benchmarks.pdf, "
-        "fig3_flagships.pdf, and fig4_diarization_sv.pdf"
+        "fig3_flagships.pdf, fig4_diarization_sv.pdf, and fig5_v090_production_der.pdf"
     )

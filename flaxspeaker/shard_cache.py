@@ -548,6 +548,7 @@ class WindowedMultiDomainSampler:
         extra_shard_dirs: Optional[list[str]] = None,
         diar_shard_dirs: Optional[list[str]] = None,
         max_total_shards: int = 0,
+        exclude_speaker_prefixes: Sequence[str] = (),
     ):
         self.store = store
         self.base_n_shards = len(store.shard_frame_counts)
@@ -685,6 +686,29 @@ class WindowedMultiDomainSampler:
             self.orig_domain_ids = np.concatenate(
                 [self.orig_domain_ids, dz["domain_ids"][keep].astype(np.int16)]
             )
+
+        excl_prefixes = tuple(
+            p.strip() for p in exclude_speaker_prefixes if str(p).strip()
+        )
+        if excl_prefixes:
+            old_num_cls = len(merged_spk_to_id)
+            remap = np.full((old_num_cls,), -1, dtype=np.int32)
+            new_spk_to_id: dict[str, int] = {}
+            for s_name, old_cid in sorted(
+                merged_spk_to_id.items(), key=lambda kv: kv[1]
+            ):
+                if any(s_name.startswith(pref) for pref in excl_prefixes):
+                    continue
+                new_cid = len(new_spk_to_id)
+                new_spk_to_id[s_name] = new_cid
+                remap[int(old_cid)] = new_cid
+            keep_mask = remap[self.orig_speaker_ids] >= 0
+            self.orig_shard_ids = self.orig_shard_ids[keep_mask]
+            self.orig_frame_offsets = self.orig_frame_offsets[keep_mask]
+            self.orig_frame_lengths = self.orig_frame_lengths[keep_mask]
+            self.orig_speaker_ids = remap[self.orig_speaker_ids[keep_mask]]
+            self.orig_domain_ids = self.orig_domain_ids[keep_mask]
+            merged_spk_to_id = new_spk_to_id
 
         self.num_classes = len(merged_spk_to_id)
         id_to_spk = {int(v): k for k, v in merged_spk_to_id.items()}

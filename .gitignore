@@ -156,6 +156,8 @@ saved_model/
 *.safetensors
 *.msgpack
 *.tflite
+*.onnx
+pretrained_models/*/cohort_centroids.npz
 checkpoint_*
 _ablation_cache/
 

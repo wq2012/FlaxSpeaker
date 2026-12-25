@@ -19,22 +19,23 @@ Features:
   VAD, MUSAN + RIRS_NOISES waveform augmentation, and `float16` memmap shards
   (`flaxspeaker.feature_extraction`, `flaxspeaker.vad`, `flaxspeaker.waveform_aug`,
   `flaxspeaker.shard_cache`)
-- Model Export & Ecosystem: TFLite (with int8 quantization), TensorFlow
-  SavedModel, SafeTensors, and HuggingFace `PretrainedConfig` / `save_pretrained` /
-  `from_pretrained` (`flaxspeaker.export`, `flaxspeaker.hf_compat`)
-- Diarization-to-Speaker-Encoder Preparation: Overlap-subtracted monologue turn
-  cropping (`0.10 s` collars), pause merging, `8 -> 16 kHz` resampling, global
-  caller/meeting speaker deduplication, and disjoint verification trial generation
-  for Fisher, AMI, ICSI, CallHome, and custom RTTM/CTM/CSV/JSON/LDC corpora
-  (`flaxspeaker.diarization_prep`)
-- 59 Pretrained Models on Hugging Face Hub (`wq2012/<model_id>` — 44 controlled
-  ablation models + 15 full-data SOTA universal & diarization flagship models):
+- Model Export & Ecosystem: Dynamic-length `(B, T, 80)` ONNX FP32/INT8 (`ONNXSpeakerRunner`),
+  TFLite FP32/INT8 (single & multi-window), TensorFlow SavedModel, SafeTensors,
+  bundled zero-Vox1 AS-Norm/QMF calibration, and HuggingFace `PretrainedConfig` /
+  `save_pretrained` / `from_pretrained` (`flaxspeaker.export`, `flaxspeaker.onnx_runtime`,
+  `flaxspeaker.hf_compat`)
+- End-to-End Speaker Diarization & Turn Extraction: Sliding-window embedding
+  extraction, adaptive spectral clustering, NIST RTTM/DER scoring (`flaxspeaker.diarization`),
+  and overlap-subtracted monologue turn cropping (`flaxspeaker.diarization_prep`)
+- 61 Pretrained Models on Hugging Face Hub (`wq2012/<model_id>` — 44 controlled
+  ablation models + 17 full-data SOTA universal, diarization & zero-Vox1 flagship models):
   https://huggingface.co/collections/wq2012/flaxspeaker
 """
 
 from flaxspeaker import backbones
 from flaxspeaker import configs
 from flaxspeaker import dataset
+from flaxspeaker import diarization
 from flaxspeaker import diarization_prep
 from flaxspeaker import evaluation
 from flaxspeaker import export
@@ -43,15 +44,17 @@ from flaxspeaker import generate_csv
 from flaxspeaker import hf_compat
 from flaxspeaker import losses
 from flaxspeaker import neural_net
+from flaxspeaker import onnx_runtime
 from flaxspeaker import pooling
 from flaxspeaker import resources
 from flaxspeaker import scoring
 from flaxspeaker import shard_cache
 from flaxspeaker import specaug
+from flaxspeaker import trainer
 from flaxspeaker import vad
 from flaxspeaker import waveform_aug
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 HF_DEFAULT_NAMESPACE = hf_compat.HF_DEFAULT_NAMESPACE
 HF_COLLECTION_URL = hf_compat.HF_COLLECTION_URL
@@ -84,6 +87,7 @@ __all__ = [
     "backbones",
     "configs",
     "dataset",
+    "diarization",
     "diarization_prep",
     "evaluation",
     "export",
@@ -93,11 +97,13 @@ __all__ = [
     "load_pretrained",
     "losses",
     "neural_net",
+    "onnx_runtime",
     "pooling",
     "resources",
     "scoring",
     "shard_cache",
     "specaug",
+    "trainer",
     "vad",
     "waveform_aug",
 ]
