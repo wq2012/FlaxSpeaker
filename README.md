@@ -1,6 +1,6 @@
 # FlaxSpeaker
 
-[![Python application](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml/badge.svg)](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml) [![HuggingFace Models](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-61%20Pretrained%20Models-blue)](https://huggingface.co/collections/wq2012/flaxspeaker) [![PyPI Version](https://img.shields.io/pypi/v/flaxspeaker.svg)](https://pypi.python.org/pypi/flaxspeaker) [![Python Versions](https://img.shields.io/pypi/pyversions/flaxspeaker.svg)](https://pypi.org/project/flaxspeaker) [![Downloads](https://static.pepy.tech/badge/flaxspeaker)](https://pepy.tech/project/flaxspeaker) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Python application](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml/badge.svg)](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml) [![HuggingFace Flagships](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-6%20Core%20Flagships-blue)](https://huggingface.co/collections/wq2012/flaxspeaker) [![HuggingFace Ablation Zoo](https://img.shields.io/badge/%F0%9F%A4%97%20Ablation%20Zoo-55%20Paper%20Models-lightgrey)](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) [![PyPI Version](https://img.shields.io/pypi/v/flaxspeaker.svg)](https://pypi.python.org/pypi/flaxspeaker) [![Python Versions](https://img.shields.io/pypi/pyversions/flaxspeaker.svg)](https://pypi.org/project/flaxspeaker) [![Downloads](https://static.pepy.tech/badge/flaxspeaker)](https://pepy.tech/project/flaxspeaker) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Overview
 
@@ -26,7 +26,7 @@ Pick the checkpoint that matches your deployment target—every flagship below i
 | **Best Wideband Cosine / ONNX (`0.44%` FP32)** | [`wq2012/univ_full_eres2conformer_xl`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl) | `64.4M` (`63.9 MB`) | `0.40%` QMF (**`0.44%`** ONNX FP32 / **`0.46%`** INT8) | `7.06%` (**`0.34% / 0.13%`** LS) | `5.67%` (3-corpus ZS) |
 | **Mid-Size 7-Corpus Cosine (`36.3M`)** | [`wq2012/univ_full_eres2conformer_v2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_diar) | `36.3M` (`36.7 MB`) | `0.62%` QMF (`0.65%` ONNX INT8) | `6.57%` (`0.38%` LS) | `2.18%` (**`3.36%`** Oracle-K) |
 
-All **61 pretrained checkpoints** (`17` full-data universal, diarization & strict zero-Vox1 flagships + `44` controlled ablation models) are hosted in the **[`wq2012/FlaxSpeaker` Hugging Face Collection](https://huggingface.co/collections/wq2012/flaxspeaker)**.
+The **6 recommended production flagships** are curated in the main **[`wq2012/FlaxSpeaker` Hugging Face Collection](https://huggingface.co/collections/wq2012/flaxspeaker)**, while the remaining **55 paper ablation & historical baseline checkpoints** (`11` Tier-2 architecture/iteration baselines + `44` Tier-1 controlled ablation models) are archived in the **[`wq2012/FlaxSpeaker Ablation Zoo`](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo)** for full paper reproducibility and downstream compatibility.
 
 ### Quickstart (Install & Run in 30 Seconds)
 

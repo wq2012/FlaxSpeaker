@@ -16,6 +16,19 @@ from flaxspeaker import configs
 VOX1_SUBSET_KEY = "vox1_o_10spk_subset"
 LEGACY_VOX1_KEY = "voxceleb1_o_official"
 
+MAIN_COLLECTION_URL = "https://huggingface.co/collections/wq2012/flaxspeaker"
+ABLATION_COLLECTION_URL = (
+    "https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo"
+)
+CORE_FLAGSHIP_IDS: frozenset[str] = frozenset({
+    "univ_full_eres2conformer_xl_diar_adapt",
+    "univ_full_eres2conformer_xl_vox2_diar",
+    "univ_full_eres2conformer_base_diar",
+    "univ_full_eres2conformer_v2_diar",
+    "univ_full_eres2conformer_xl_diar_pfas",
+    "univ_full_eres2conformer_v2_pfas",
+})
+
 DOMAIN_TRAIN_STATS: dict[str, dict[str, Any]] = {
     "universal": {
         "utts": 9447,
@@ -672,6 +685,53 @@ def build_model_card(
             "thousands of speakers (see below)."
         )
 
+    is_core_flagship = model_id in CORE_FLAGSHIP_IDS
+    is_full_tier = str(train_ds) in (
+        "universal_full",
+        "universal_7corpus_diar",
+        "universal_7corpus_novox1",
+    )
+    if is_core_flagship:
+        collection_cell = (
+            f"[FlaxSpeaker Core Flagships (6 models)]({MAIN_COLLECTION_URL})"
+        )
+        tier_status_banner: list[str] = []
+    elif is_full_tier:
+        collection_cell = (
+            f"[FlaxSpeaker Ablation Zoo (55 models)]({ABLATION_COLLECTION_URL})"
+        )
+        tier_status_banner = [
+            (
+                "> **Legacy / Baseline Checkpoint (Ablation Zoo)**: This full-data "
+                "checkpoint is archived in the "
+                f"[FlaxSpeaker Ablation Zoo]({ABLATION_COLLECTION_URL}) for paper "
+                "baseline comparisons and downstream compatibility. For new production "
+                "deployments, use one of the 6 recommended flagships in the main "
+                f"[FlaxSpeaker Collection]({MAIN_COLLECTION_URL}) (e.g., "
+                "[`wq2012/univ_full_eres2conformer_xl_diar_adapt`]"
+                "(https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt), "
+                "[`wq2012/univ_full_eres2conformer_xl_vox2_diar`]"
+                "(https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar), "
+                "or [`wq2012/univ_full_eres2conformer_base_diar`]"
+                "(https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar))."
+            ),
+            "",
+        ]
+    else:
+        collection_cell = (
+            f"[FlaxSpeaker Ablation Zoo (55 models)]({ABLATION_COLLECTION_URL})"
+        )
+        tier_status_banner = [
+            (
+                "> **Paper Ablation Checkpoint (Tier 1 Controlled Zoo)**: Trained on a "
+                "small controlled subset for paper ablation tables and archived in the "
+                f"[FlaxSpeaker Ablation Zoo]({ABLATION_COLLECTION_URL}). For production "
+                "use, see the 6 full-data flagships in the main "
+                f"[FlaxSpeaker Collection]({MAIN_COLLECTION_URL})."
+            ),
+            "",
+        ]
+
     lines = [
         "---",
         "license: apache-2.0",
@@ -700,6 +760,7 @@ def build_model_card(
         "",
         f"# FlaxSpeaker: `{model_id}` (`{backbone}` - `{size_variant}`)",
         "",
+        *tier_status_banner,
         "## Disclaimer & Reproduction Notice",
         "",
         "> **This is not an officially supported Google product.**",
@@ -750,11 +811,7 @@ def build_model_card(
             f"| **Hugging Face Repository** | "
             f"[`wq2012/{model_id}`](https://huggingface.co/wq2012/{model_id}) |"
         ),
-        (
-            "| **Hugging Face Collection** | "
-            "[FlaxSpeaker Collection]"
-            "(https://huggingface.co/collections/wq2012/flaxspeaker) |"
-        ),
+        f"| **Hugging Face Collection** | {collection_cell} |",
         "| **GitHub Repository** | [`wq2012/FlaxSpeaker`](https://github.com/wq2012/FlaxSpeaker) |",
         "| **PyPI Package** | [`flaxspeaker`](https://pypi.org/project/flaxspeaker/) |",
         f"| **Backbone Architecture** | `{backbone}` (`{size_variant}`) |",

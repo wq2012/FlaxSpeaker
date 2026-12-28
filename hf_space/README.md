@@ -39,7 +39,8 @@ All **61 selectable checkpoints** (`v0.9.0`) are organized into two tiers:
 
 ## Links & Pretrained Models
 
-- **Hugging Face Collection (61 Pretrained Models)**: [`wq2012/FlaxSpeaker`](https://huggingface.co/collections/wq2012/flaxspeaker)
+- **Hugging Face Core Flagships (6 Models)**: [`wq2012/FlaxSpeaker`](https://huggingface.co/collections/wq2012/flaxspeaker)
+- **Hugging Face Ablation & Baseline Zoo (55 Models)**: [`wq2012/FlaxSpeaker Ablation Zoo`](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo)
 - **GitHub Repository**: [`wq2012/FlaxSpeaker`](https://github.com/wq2012/FlaxSpeaker)
 - **PyPI Package**: [`flaxspeaker`](https://pypi.org/project/flaxspeaker/)
 

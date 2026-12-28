@@ -49,7 +49,7 @@ This flagship model was trained for **24,000 gradient steps** (warmup `400` step
 | :--- | :--- |
 | **Model ID** | `univ_full_eres2conformer_v2_pfas` |
 | **Hugging Face Repository** | [`wq2012/univ_full_eres2conformer_v2_pfas`](https://huggingface.co/wq2012/univ_full_eres2conformer_v2_pfas) |
-| **Hugging Face Collection** | [FlaxSpeaker Collection](https://huggingface.co/collections/wq2012/flaxspeaker) |
+| **Hugging Face Collection** | [FlaxSpeaker Core Flagships (6 models)](https://huggingface.co/collections/wq2012/flaxspeaker) |
 | **GitHub Repository** | [`wq2012/FlaxSpeaker`](https://github.com/wq2012/FlaxSpeaker) |
 | **PyPI Package** | [`flaxspeaker`](https://pypi.org/project/flaxspeaker/) |
 | **Backbone Architecture** | `eres2conformer` (`large`) |

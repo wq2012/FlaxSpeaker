@@ -27,9 +27,11 @@ Features:
 - End-to-End Speaker Diarization & Turn Extraction: Sliding-window embedding
   extraction, adaptive spectral clustering, NIST RTTM/DER scoring (`flaxspeaker.diarization`),
   and overlap-subtracted monologue turn cropping (`flaxspeaker.diarization_prep`)
-- 61 Pretrained Models on Hugging Face Hub (`wq2012/<model_id>` — 44 controlled
-  ablation models + 17 full-data SOTA universal, diarization & zero-Vox1 flagship models):
-  https://huggingface.co/collections/wq2012/flaxspeaker
+- 61 Pretrained Models on Hugging Face Hub (`wq2012/<model_id>`):
+  - Core Production Flagships (6 models):
+    https://huggingface.co/collections/wq2012/flaxspeaker
+  - Paper Ablation & Baseline Zoo (55 models):
+    https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo
 """
 
 from flaxspeaker import backbones
@@ -58,6 +60,7 @@ __version__ = "0.9.1"
 
 HF_DEFAULT_NAMESPACE = hf_compat.HF_DEFAULT_NAMESPACE
 HF_COLLECTION_URL = hf_compat.HF_COLLECTION_URL
+HF_ABLATION_COLLECTION_URL = hf_compat.HF_ABLATION_COLLECTION_URL
 CONTROLLED_ABLATION_MODEL_IDS = hf_compat.CONTROLLED_ABLATION_MODEL_IDS
 FULL_DATA_FLAGSHIP_IDS = hf_compat.FULL_DATA_FLAGSHIP_IDS
 PRETRAINED_MODEL_IDS = hf_compat.PRETRAINED_MODEL_IDS

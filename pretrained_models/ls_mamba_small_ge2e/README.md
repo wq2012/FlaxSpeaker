@@ -25,6 +25,8 @@ metrics:
 
 # FlaxSpeaker: `ls_mamba_small_ge2e` (`mamba` - `small`)
 
+> **Paper Ablation Checkpoint (Tier 1 Controlled Zoo)**: Trained on a small controlled subset for paper ablation tables and archived in the [FlaxSpeaker Ablation Zoo](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo). For production use, see the 6 full-data flagships in the main [FlaxSpeaker Collection](https://huggingface.co/collections/wq2012/flaxspeaker).
+
 ## Disclaimer & Reproduction Notice
 
 > **This is not an officially supported Google product.**
@@ -51,7 +53,7 @@ For orientation only: published ECAPA-TDNN systems trained on VoxCeleb2-dev reac
 | :--- | :--- |
 | **Model ID** | `ls_mamba_small_ge2e` |
 | **Hugging Face Repository** | [`wq2012/ls_mamba_small_ge2e`](https://huggingface.co/wq2012/ls_mamba_small_ge2e) |
-| **Hugging Face Collection** | [FlaxSpeaker Collection](https://huggingface.co/collections/wq2012/flaxspeaker) |
+| **Hugging Face Collection** | [FlaxSpeaker Ablation Zoo (55 models)](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) |
 | **GitHub Repository** | [`wq2012/FlaxSpeaker`](https://github.com/wq2012/FlaxSpeaker) |
 | **PyPI Package** | [`flaxspeaker`](https://pypi.org/project/flaxspeaker/) |
 | **Backbone Architecture** | `mamba` (`small`) |

@@ -1,9 +1,11 @@
-"""HuggingFace `transformers` and `safetensors` integration for FlaxSpeaker v0.9.0.
+"""HuggingFace `transformers` and `safetensors` integration for FlaxSpeaker v0.9.1.
 
-All 61 pretrained models (44 controlled ablation models + 17 full-data SOTA universal,
-diarization, and strict zero-VoxCeleb1 flagship models) are hosted on the Hugging Face
-Hub at `https://huggingface.co/wq2012/<model_id>` and grouped in the FlaxSpeaker
-collection: https://huggingface.co/collections/wq2012/flaxspeaker
+All 61 pretrained models are hosted on the Hugging Face Hub at
+`https://huggingface.co/wq2012/<model_id>` across two curated collections:
+- Core Production Flagships (6 models):
+  https://huggingface.co/collections/wq2012/flaxspeaker
+- Paper Ablation & Baseline Zoo (55 models: 11 Tier-2 baselines + 44 Tier-1 ablations):
+  https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo
 
 Provides:
 - `FlaxSpeakerConfig(PretrainedConfig)`: HuggingFace-compatible configuration class
@@ -83,6 +85,19 @@ HF_DEFAULT_NAMESPACE = "wq2012"
 HF_COLLECTION_URL = (
     "https://huggingface.co/collections/"
     "wq2012/flaxspeaker"
+)
+HF_ABLATION_COLLECTION_URL = (
+    "https://huggingface.co/collections/"
+    "wq2012/flaxspeaker-ablation-zoo"
+)
+
+CORE_PRODUCTION_FLAGSHIP_IDS: tuple[str, ...] = (
+    "univ_full_eres2conformer_xl_diar_adapt",
+    "univ_full_eres2conformer_xl_vox2_diar",
+    "univ_full_eres2conformer_base_diar",
+    "univ_full_eres2conformer_v2_diar",
+    "univ_full_eres2conformer_xl_diar_pfas",
+    "univ_full_eres2conformer_v2_pfas",
 )
 
 CONTROLLED_ABLATION_MODEL_IDS: tuple[str, ...] = (

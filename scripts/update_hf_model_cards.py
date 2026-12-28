@@ -80,7 +80,12 @@ def main() -> None:
     parser.add_argument(
         "--collection_slug",
         default="wq2012/flaxspeaker",
-        help="Hugging Face collection slug prefix when --public is passed.",
+        help="Hugging Face core flagship collection slug prefix when --public is passed.",
+    )
+    parser.add_argument(
+        "--ablation_collection_slug",
+        default="wq2012/flaxspeaker-ablation-zoo",
+        help="Hugging Face ablation/baseline archive collection slug prefix when --public is passed.",
     )
     parser.add_argument(
         "--include_weights",
@@ -115,14 +120,20 @@ def main() -> None:
     )
 
     api = HfApi()
-    resolved_collection_slug = ""
-    if args.public and args.collection_slug:
+    resolved_core_slug = ""
+    resolved_ablation_slug = ""
+    if args.public and (args.collection_slug or args.ablation_collection_slug):
         try:
             colls = list(api.list_collections(owner="wq2012"))
             for c in colls:
-                if c.slug.startswith(args.collection_slug):
-                    resolved_collection_slug = c.slug
-                    break
+                if args.ablation_collection_slug and c.slug.startswith(
+                    args.ablation_collection_slug
+                ):
+                    resolved_ablation_slug = c.slug
+                elif args.collection_slug and c.slug.startswith(
+                    args.collection_slug + "-"
+                ):
+                    resolved_core_slug = c.slug
         except Exception as exc:  # noqa: BLE001
             print(f"Warning: could not list collections: {exc}")
 
@@ -167,10 +178,15 @@ def main() -> None:
             operations=ops,
             commit_message=args.commit_message,
         )
-        if resolved_collection_slug:
+        target_slug = (
+            resolved_core_slug
+            if model_id in model_card.CORE_FLAGSHIP_IDS
+            else resolved_ablation_slug
+        )
+        if target_slug:
             try:
                 api.add_collection_item(
-                    collection_slug=resolved_collection_slug,
+                    collection_slug=target_slug,
                     item_id=repo_id,
                     item_type="model",
                     exists_ok=True,

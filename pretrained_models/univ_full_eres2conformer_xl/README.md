@@ -25,6 +25,8 @@ metrics:
 
 # FlaxSpeaker: `univ_full_eres2conformer_xl` (`eres2conformer` - `xl`)
 
+> **Legacy / Baseline Checkpoint (Ablation Zoo)**: This full-data checkpoint is archived in the [FlaxSpeaker Ablation Zoo](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) for paper baseline comparisons and downstream compatibility. For new production deployments, use one of the 6 recommended flagships in the main [FlaxSpeaker Collection](https://huggingface.co/collections/wq2012/flaxspeaker) (e.g., [`wq2012/univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt), [`wq2012/univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar), or [`wq2012/univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar)).
+
 ## Disclaimer & Reproduction Notice
 
 > **This is not an officially supported Google product.**
@@ -49,7 +51,7 @@ This flagship model was trained for **145,000 gradient steps** (warmup `3000` st
 | :--- | :--- |
 | **Model ID** | `univ_full_eres2conformer_xl` |
 | **Hugging Face Repository** | [`wq2012/univ_full_eres2conformer_xl`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl) |
-| **Hugging Face Collection** | [FlaxSpeaker Collection](https://huggingface.co/collections/wq2012/flaxspeaker) |
+| **Hugging Face Collection** | [FlaxSpeaker Ablation Zoo (55 models)](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) |
 | **GitHub Repository** | [`wq2012/FlaxSpeaker`](https://github.com/wq2012/FlaxSpeaker) |
 | **PyPI Package** | [`flaxspeaker`](https://pypi.org/project/flaxspeaker/) |
 | **Backbone Architecture** | `eres2conformer` (`xl`) |
