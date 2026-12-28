@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flaxspeaker"
-version = "0.9.1"
+version = "0.9.2"
 description = "A modernized, research- and production-ready speaker recognition library in JAX and Flax."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -48,6 +48,7 @@ classifiers = [
 Homepage = "https://github.com/wq2012/FlaxSpeaker"
 Repository = "https://github.com/wq2012/FlaxSpeaker"
 "Hugging Face Models Collection" = "https://huggingface.co/collections/wq2012/flaxspeaker"
+"Hugging Face Ablation Zoo" = "https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo"
 "Bug Tracker" = "https://github.com/wq2012/FlaxSpeaker/issues"
 
 [project.optional-dependencies]

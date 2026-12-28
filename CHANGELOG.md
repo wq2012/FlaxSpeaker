@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2
+
+CLI usability, top-level API ergonomics, Hugging Face Hub dual-collection curation, and paper/documentation polish release (no model weight changes; all `61` checkpoints remain bit-for-bit identical):
+- **CLI Flag Parity & Ergonomics (`flaxspeaker/__main__.py`)**: `flaxspeaker verify` now accepts positional audio paths (`flaxspeaker verify --model ... --calibrate a.wav b.wav`) alongside `--enroll`/`--test`; `flaxspeaker diarize` accepts `--rttm` as an alias for `--output_rttm`; `flaxspeaker export` accepts `--int8` as an alias for `--quantize_int8`; `flaxspeaker models` now lists the 6 core flagships first and adds `--core`.
+- **Top-Level API Re-Exports (`flaxspeaker/__init__.py`, `trainer.py`, `diarization.py`)**: exposed `Trainer` (`FlaxSpeakerTrainer`), `TrainerConfig`, `ONNXSpeakerRunner`, `TFLiteSpeakerRunner`, `DiarizationConfig`, `DiarizationSegment`, `diarize_audio`, `compute_der`, `CORE_PRODUCTION_FLAGSHIP_IDS`, and `HF_ABLATION_COLLECTION_URL` directly on the top-level `flaxspeaker` namespace.
+- **Hugging Face Dual-Collection Curation**: streamlined [`wq2012/flaxspeaker`](https://huggingface.co/collections/wq2012/flaxspeaker) to the **6 core production flagships** and moved the remaining **55 paper ablation & historical baseline checkpoints** to [`wq2012/flaxspeaker-ablation-zoo`](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) with archive banners on their model cards (zero broken URLs; full downstream compatibility).
+- **Recipes & CI Modernization**: added executable permissions (`chmod +x`) to all 4 `recipes/*/run.sh`, added Kaldi/WeSpeaker-style `--stage`/`--stop_stage` CLI parsing to `recipes/voxceleb/run.sh` and `recipes/universal_7corpus/run.sh`, and upgraded `.github/workflows/python-app.yml` to `actions/checkout@v4` and `actions/setup-python@v5`.
+
 ## 0.9.1
 
 Documentation, metadata, and packaging hygiene release (no model weight changes; all `61` pretrained checkpoints remain bit-for-bit identical to `v0.9.0`):
@@ -38,7 +46,7 @@ Documentation, metadata, and packaging hygiene release (no model weight changes;
 - **Zero-Config Bundled Calibration (`cohort_centroids.npz` + `calibration.json` across all `11` cosine flagships)**: `1,800`-speaker strictly zero-Vox1 cohort (`~830 KB`) + pure-NumPy QMF calibrator (`670 B`) automatically loaded by `FlaxSpeakerModel.from_pretrained(...)` and activated via `model.verify(..., calibrate=True)` (`pretrained_models/v090_bundled_calibration_results.json`): improves ALL `11 / 11` flagships on `VoxCeleb1-O` (e.g. `XL`: `0.44% -> 0.39%`, `XL-Diar-Adapt`: `0.47% -> 0.39%`, `XL-Vox2-Diar`: `0.87% -> 0.75%`, `Base-Diar`: `1.12% -> 0.96%`).
 
 ### Production Framework Ergonomics (`CLI`, `Trainer`, `recipes/`, Lean Deps & Bug Fixes)
-- **`flaxspeaker` CLI (`flaxspeaker/cli.py`, `[project.scripts]`)**: added `flaxspeaker {verify, embed, diarize, models, export}` console entry point alongside `python -m flaxspeaker`.
+- **`flaxspeaker` CLI (`flaxspeaker/__main__.py`, `[project.scripts]`)**: added `flaxspeaker {verify, embed, diarize, models, export}` console entry point alongside `python -m flaxspeaker`.
 - **Unified `Trainer` (`flaxspeaker/trainer.py`), WeSpeaker-Style `recipes/` & `scripts/README.md`**: added `recipes/{voxceleb, cnceleb, diarization, universal_7corpus}/run.sh` and `flaxspeaker.Trainer` unifying metric and angular-margin training with exact `batch_stats` preservation.
 - **Length-Bucketed Batch Inference (`extract_embeddings_batch`)**: groups utterances by duration bucket to minimize XLA recompilation overhead.
 - **Slim Core Dependencies & `scripts/train.py` `batch_stats` Fix**: moved `transformers`, `matplotlib`, `onnxruntime`, `spectralcluster`, and `scikit-learn` to optional extras (`[hf]`, `[onnx]`, `[diarization]`, `[viz]`, `[export]`, `[eval]`, `[demo]`) in `pyproject.toml` with clean pure-NumPy fallbacks; fixed `scripts/train.py` to always pass `batch_stats=state.batch_stats` to `FlaxSpeakerModel(...)` so BatchNorm backbones (`ECAPA-TDNN`, `SE-ResNet`, `ERes2Conformer`) never lose running statistics on save.

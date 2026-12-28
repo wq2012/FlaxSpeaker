@@ -3705,8 +3705,37 @@ class TestV090ProductionReadiness(unittest.TestCase):
 
     def test_cli_subcommands_models_and_verify(self):
         import io
+        import json
+        import tempfile
         from contextlib import redirect_stdout
+        import soundfile as sf
+
+        import flaxspeaker
         from flaxspeaker import __main__ as cli_main
+
+        # Top-level API convenience re-exports
+        self.assertIs(flaxspeaker.Trainer, flaxspeaker.trainer.FlaxSpeakerTrainer)
+        self.assertIs(
+            flaxspeaker.ONNXSpeakerRunner,
+            flaxspeaker.onnx_runtime.ONNXSpeakerRunner,
+        )
+        self.assertIs(flaxspeaker.diarize_audio, flaxspeaker.diarization.diarize_audio)
+        self.assertIs(
+            flaxspeaker.compute_der,
+            flaxspeaker.diarization.compute_diarization_error_rate,
+        )
+        self.assertEqual(len(flaxspeaker.CORE_PRODUCTION_FLAGSHIP_IDS), 6)
+        self.assertIn("flaxspeaker-ablation-zoo", flaxspeaker.HF_ABLATION_COLLECTION_URL)
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            cli_main.main(["models", "--core"])
+        core_lines = [ln.strip() for ln in buf.getvalue().splitlines() if ln.strip()]
+        self.assertEqual(len(core_lines), 6)
+        self.assertEqual(
+            core_lines[0],
+            "wq2012/univ_full_eres2conformer_xl_diar_adapt",
+        )
 
         buf = io.StringIO()
         with redirect_stdout(buf):
@@ -3716,6 +3745,26 @@ class TestV090ProductionReadiness(unittest.TestCase):
         self.assertTrue(
             any("univ_full_eres2conformer_xl_diar_adapt" in ln for ln in lines)
         )
+
+        # Verify positional `flaxspeaker verify <enroll> <test>` works end-to-end
+        _, model = self._make_tiny_bn_model()
+        rng = np.random.default_rng(5)
+        sr = 16000
+        with tempfile.TemporaryDirectory() as tmpd:
+            mdir = os.path.join(tmpd, "tiny_model")
+            model.save_pretrained(mdir)
+            wav_a = os.path.join(tmpd, "a.wav")
+            wav_b = os.path.join(tmpd, "b.wav")
+            t = np.arange(int(1.2 * sr), dtype=np.float32) / sr
+            sig = (0.3 * np.sin(2.0 * np.pi * 180.0 * t) + rng.normal(0.0, 0.01, size=t.shape[0])).astype(np.float32)
+            sf.write(wav_a, sig, sr)
+            sf.write(wav_b, sig, sr)
+            buf_v = io.StringIO()
+            with redirect_stdout(buf_v):
+                cli_main.main(["verify", "--model", mdir, wav_a, wav_b])
+            res = json.loads(buf_v.getvalue())
+            self.assertIn("score", res)
+            self.assertGreater(res["score"], 0.99)
 
 
 if __name__ == "__main__":

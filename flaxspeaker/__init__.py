@@ -56,17 +56,27 @@ from flaxspeaker import trainer
 from flaxspeaker import vad
 from flaxspeaker import waveform_aug
 
-__version__ = "0.9.1"
+__version__ = "0.9.2"
 
 HF_DEFAULT_NAMESPACE = hf_compat.HF_DEFAULT_NAMESPACE
 HF_COLLECTION_URL = hf_compat.HF_COLLECTION_URL
 HF_ABLATION_COLLECTION_URL = hf_compat.HF_ABLATION_COLLECTION_URL
+CORE_PRODUCTION_FLAGSHIP_IDS = hf_compat.CORE_PRODUCTION_FLAGSHIP_IDS
 CONTROLLED_ABLATION_MODEL_IDS = hf_compat.CONTROLLED_ABLATION_MODEL_IDS
 FULL_DATA_FLAGSHIP_IDS = hf_compat.FULL_DATA_FLAGSHIP_IDS
 PRETRAINED_MODEL_IDS = hf_compat.PRETRAINED_MODEL_IDS
 HF_MODEL_REGISTRY = hf_compat.HF_MODEL_REGISTRY
 FlaxSpeakerConfig = hf_compat.FlaxSpeakerConfig
 FlaxSpeakerModel = hf_compat.FlaxSpeakerModel
+TrainerConfig = trainer.TrainerConfig
+FlaxSpeakerTrainer = trainer.FlaxSpeakerTrainer
+Trainer = trainer.FlaxSpeakerTrainer
+ONNXSpeakerRunner = onnx_runtime.ONNXSpeakerRunner
+TFLiteSpeakerRunner = export.TFLiteSpeakerRunner
+DiarizationConfig = diarization.DiarizationConfig
+DiarizationSegment = diarization.DiarizationSegment
+diarize_audio = diarization.diarize_audio
+compute_der = diarization.compute_diarization_error_rate
 
 
 def load_pretrained(
@@ -80,18 +90,29 @@ def load_pretrained(
 
 __all__ = [
     "CONTROLLED_ABLATION_MODEL_IDS",
+    "CORE_PRODUCTION_FLAGSHIP_IDS",
+    "DiarizationConfig",
+    "DiarizationSegment",
     "FULL_DATA_FLAGSHIP_IDS",
     "FlaxSpeakerConfig",
     "FlaxSpeakerModel",
+    "FlaxSpeakerTrainer",
+    "HF_ABLATION_COLLECTION_URL",
     "HF_COLLECTION_URL",
     "HF_DEFAULT_NAMESPACE",
     "HF_MODEL_REGISTRY",
+    "ONNXSpeakerRunner",
     "PRETRAINED_MODEL_IDS",
+    "TFLiteSpeakerRunner",
+    "Trainer",
+    "TrainerConfig",
     "backbones",
+    "compute_der",
     "configs",
     "dataset",
     "diarization",
     "diarization_prep",
+    "diarize_audio",
     "evaluation",
     "export",
     "feature_extraction",

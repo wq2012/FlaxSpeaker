@@ -463,3 +463,6 @@ class FlaxSpeakerTrainer:
         )
         hf_model.save_pretrained(t_cfg.output_dir, metrics=metrics)
         return hf_model, metrics
+
+
+Trainer = FlaxSpeakerTrainer

@@ -9,6 +9,6 @@ invokes ``python setup.py`` keeps working. ``VERSION`` must match
 
 import setuptools
 
-VERSION = "0.9.1"
+VERSION = "0.9.2"
 
 setuptools.setup(version=VERSION)

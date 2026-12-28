@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Generate every number and table of the FlaxSpeaker v0.7.0 paper from JSON archives.
+"""Generate every number and table of the FlaxSpeaker v0.9 paper from JSON archives.
 
 Truth-in-reporting: the paper (`~/Code/github/flax_speaker_paper`) `\\input`s the files
 written here, so no benchmark number is typed by hand. Sources:
 
-- `pretrained_models/benchmark_results.json`           (55 converged models + 24 TFLite exports)
-- `pretrained_models/full_data_flagship_results.json`  (11 Tier-2 full-data flagships + fusions)
+- `pretrained_models/benchmark_results.json`           (61 converged models + 34 TFLite exports)
+- `pretrained_models/full_data_flagship_results.json`  (17 Tier-2 full-data flagships + fusions)
+- `pretrained_models/v090_diarization_der_results.json` (11-flagship 4-corpus NIST DER)
+- `pretrained_models/v090_onnx_and_tflite_mw_results.json` (dynamic ONNX + multi-window TFLite)
+- `pretrained_models/v090_bundled_calibration_results.json` (11-flagship bundled zero-Vox1 calibration)
+- `pretrained_models/v080_diarization_ablation_results.json` (7-arm 7-corpus adaptation ablation)
 - `pretrained_models/v070_ablation_results.json`       (7-arm 33k TPU ablation + 4 horizon runs)
 - `pretrained_models/eres2conformer_ablation_results.json` (3-arm 27.5k TPU ablation)
 - `pretrained_models/pfas_hparam_sweep.json`           (16-config PFAS hyperparameter sweep)
 - `pretrained_models/ablation_results.json`            (7 converged Tier-1 ablation groups)
-- `pretrained_models/vox1_o_10spk_subset_results.json` (VoxCeleb1-O 10-speaker subset, 55 models)
+- `pretrained_models/vox1_o_10spk_subset_results.json` (VoxCeleb1-O 10-speaker subset, 61 models)
 - `pretrained_models/r2_seed_and_control_results.json` (3-seed stability, horizon, matched data)
 - `pretrained_models/phase1_convergence_pilot.json`    (5,000-step Phase-1 convergence pilot)
-- `pretrained_models/step0_fingerprints.json`          (step-0 loss fingerprints, 55 checkpoints)
+- `pretrained_models/step0_fingerprints.json`          (step-0 loss fingerprints, 61 checkpoints)
 
 Usage: python scripts/generate_paper_tables.py --paper_dir ~/Code/github/flax_speaker_paper
 """

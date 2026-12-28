@@ -121,10 +121,15 @@ def _run_verify(argv: Sequence[str]) -> None:
     p.add_argument(
         "--enroll",
         nargs="+",
-        required=True,
+        default=None,
         help="One or more enrollment audio files.",
     )
-    p.add_argument("--test", type=str, required=True, help="Test audio file.")
+    p.add_argument("--test", type=str, default=None, help="Test audio file.")
+    p.add_argument(
+        "audio",
+        nargs="*",
+        help="Optional positional audio files: <enroll1> [<enroll2> ...] <test>.",
+    )
     p.add_argument("--threshold", type=float, default=None, help="Optional decision threshold.")
     p.add_argument(
         "--calibrate",
@@ -140,10 +145,24 @@ def _run_verify(argv: Sequence[str]) -> None:
     )
     args = p.parse_args(argv)
 
+    enroll_paths: list[str]
+    test_path: str
+    if args.enroll and args.test:
+        enroll_paths = list(args.enroll)
+        test_path = str(args.test)
+    elif len(args.audio) >= 2 and not args.enroll and not args.test:
+        enroll_paths = list(args.audio[:-1])
+        test_path = str(args.audio[-1])
+    else:
+        p.error(
+            "Provide either positional audio files (<enroll> [<enroll2> ...] <test>) "
+            "or both --enroll and --test."
+        )
+
     if args.onnx:
         runner = export.ONNXSpeakerRunner(args.onnx, multi_window=True)
-        enroll_in: Any = args.enroll[0] if len(args.enroll) == 1 else args.enroll
-        score = runner.verify(enroll_in, args.test)
+        enroll_in: Any = enroll_paths[0] if len(enroll_paths) == 1 else enroll_paths
+        score = runner.verify(enroll_in, test_path)
         thr = 0.5 if args.threshold is None else float(args.threshold)
         out = {
             "backend": "onnxruntime",
@@ -159,15 +178,15 @@ def _run_verify(argv: Sequence[str]) -> None:
     if args.tflite:
         tfl = export.TFLiteSpeakerRunner(args.tflite, multi_window=args.multi_window)
         fe = model.resolve_frontend()
-        e_embs = [tfl(fe.extract_from_file(path)) for path in args.enroll]
-        t_emb = tfl(fe.extract_from_file(args.test))
+        e_embs = [tfl(fe.extract_from_file(path)) for path in enroll_paths]
+        t_emb = tfl(fe.extract_from_file(test_path))
         score = model.score_embeddings(
             e_embs[0] if len(e_embs) == 1 else e_embs, t_emb
         )
         thr = (
             float(args.threshold)
             if args.threshold is not None
-            else (model.eer_threshold(num_enroll=len(args.enroll)) or 0.5)
+            else (model.eer_threshold(num_enroll=len(enroll_paths)) or 0.5)
         )
         out = {
             "backend": "tflite",
@@ -180,10 +199,10 @@ def _run_verify(argv: Sequence[str]) -> None:
         print(json.dumps(out, indent=2))
         return
 
-    enroll_arg: Any = args.enroll[0] if len(args.enroll) == 1 else args.enroll
+    enroll_arg: Any = enroll_paths[0] if len(enroll_paths) == 1 else enroll_paths
     res = model.verify_decision(
         enroll_arg,
-        args.test,
+        test_path,
         threshold=args.threshold,
         calibrate=args.calibrate,
     )
@@ -244,7 +263,14 @@ def _run_diarize(argv: Sequence[str]) -> None:
         help="HF Hub model ID or local model directory.",
     )
     p.add_argument("audio", type=str, help="Input multi-speaker audio file.")
-    p.add_argument("--output_rttm", type=str, default="", help="Optional output RTTM path.")
+    p.add_argument(
+        "--output_rttm",
+        "--rttm",
+        dest="output_rttm",
+        type=str,
+        default="",
+        help="Optional output RTTM path.",
+    )
     p.add_argument("--num_speakers", type=int, default=None, help="Optional fixed speaker count.")
     p.add_argument("--min_speakers", type=int, default=1, help="Minimum speakers.")
     p.add_argument("--max_speakers", type=int, default=10, help="Maximum speakers.")
@@ -284,13 +310,28 @@ def _run_models(argv: Sequence[str]) -> None:
         prog="flaxspeaker models",
         description="List pretrained FlaxSpeaker models on Hugging Face Hub.",
     )
-    p.add_argument("--flagships", action="store_true", help="List only Tier-2 flagships.")
-    args = p.parse_args(argv)
-    ids = (
-        hf_compat.FULL_DATA_FLAGSHIP_IDS
-        if args.flagships
-        else hf_compat.PRETRAINED_MODEL_IDS
+    p.add_argument(
+        "--core",
+        action="store_true",
+        help="List only the 6 core production flagships in the main HF collection.",
     )
+    p.add_argument(
+        "--flagships",
+        action="store_true",
+        help="List all 17 Tier-2 full-data flagships.",
+    )
+    args = p.parse_args(argv)
+    if args.core:
+        ids: Sequence[str] = hf_compat.CORE_PRODUCTION_FLAGSHIP_IDS
+    elif args.flagships:
+        ids = hf_compat.FULL_DATA_FLAGSHIP_IDS
+    else:
+        core_set = set(hf_compat.CORE_PRODUCTION_FLAGSHIP_IDS)
+        ids = (
+            hf_compat.CORE_PRODUCTION_FLAGSHIP_IDS
+            + tuple(m for m in hf_compat.FULL_DATA_FLAGSHIP_IDS if m not in core_set)
+            + hf_compat.CONTROLLED_ABLATION_MODEL_IDS
+        )
     for mid in ids:
         print(f"{hf_compat.HF_DEFAULT_NAMESPACE}/{mid}")
 
@@ -304,7 +345,13 @@ def _run_export(argv: Sequence[str]) -> None:
     p.add_argument("--output_dir", type=str, required=True, help="Output directory.")
     p.add_argument("--onnx", action="store_true", help="Export dynamic-length ONNX.")
     p.add_argument("--tflite", action="store_true", help="Export TFLite FlatBuffer.")
-    p.add_argument("--quantize_int8", action="store_true", help="Also emit INT8 quantized model.")
+    p.add_argument(
+        "--quantize_int8",
+        "--int8",
+        dest="quantize_int8",
+        action="store_true",
+        help="Also emit INT8 quantized model.",
+    )
     p.add_argument("--seq_len", type=int, default=None, help="Optional fixed-window seq_len.")
     args = p.parse_args(argv)
 

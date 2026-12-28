@@ -617,3 +617,6 @@ def compute_diarization_error_rate(
         "speaker_confusion": round(100.0 * confusion / total_ref_frames, 2),
         "ref_speech_sec": round(total_ref_frames * frame_step_sec, 2),
     }
+
+
+compute_der = compute_diarization_error_rate

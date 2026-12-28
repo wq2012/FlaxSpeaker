@@ -209,7 +209,7 @@ def draw_architecture_diagram(
         "3. Masked Backbones (x7)",
         "Frame states $\\mathbf{H} \\in \\mathbb{R}^{B \\times T' \\times D}$",
         [
-            "SimAM-ERes2Conformer (Large / V2 / XL)",
+            "SimAM-ERes2Conformer (B/L/V2/XL)",
             "Conformer (Small–Large) | Mamba SSM",
             "ECAPA-TDNN (BN) | SE-ResNet-18/34",
             "Transformer (pre-LN + MFA) | LSTM",

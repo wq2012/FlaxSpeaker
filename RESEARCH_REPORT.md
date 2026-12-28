@@ -48,7 +48,12 @@ This report documents a **61-model two-tier empirical investigation** of **Unive
 
 ![FlaxSpeaker Benchmark Summary](resources/benchmark_charts.png)
 
-### Key Research Highlights (`v0.8.0`)
+### Key Research Highlights (`v0.9`)
+
+- **Strict Zero-VoxCeleb1 (`VoxCeleb1-O / E / H` = `1.17M` Trials), `7.25M` Edge Scaling, Real 4-Corpus NIST DER & Zero-JAX Dynamic ONNX (`v0.9.0`)**:
+  - Excluding all VoxCeleb1 speakers (`22,929` speakers / `2,345,502` clean utterances across 7 corpora), **[`univ_full_eres2conformer_xl_vox2_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_vox2_diar)** (`64.38M`) reaches **`0.74% / 0.97% / 1.76%`** zero-shot on VoxCeleb1-O/E/H, **`6.26%`** CN-Celeb-E Multi-Enroll (best pure-cosine encoder), and **`2.72%`** 4-corpus Macro Auto-K NIST DER; compact **[`univ_full_eres2conformer_base_diar`](https://huggingface.co/wq2012/univ_full_eres2conformer_base_diar)** (`7.25M`) reaches **`0.96%` bundled QMF (`0.98%` offline) / `1.28%` / `2.30%`** on Vox1-O/E/H, **`6.78%`** CN-Celeb-E (matching 7.2M single-corpus CAM++), **`3.22%`** NIST DER, and **`1.14%`** Vox1-O EER in an **`8.20 MB`** Dynamic ONNX INT8 binary.
+  - Across `59` held-out real recordings (`16.83 h` across CallHome, Fisher, AMI, ICSI; Oracle-VAD Auto-K, `0.25 s` collar, no overlap), **[`univ_full_eres2conformer_xl_diar_adapt`](https://huggingface.co/wq2012/univ_full_eres2conformer_xl_diar_adapt)** achieves **`2.12%`** 4-corpus Macro NIST DER (`0.49%` Fisher, `1.35%` CallHome, `1.48%` AMI, `5.14%` ICSI — **`4.2x` lower** than `ECAPA-c1024` at `8.94%`), closely followed by 36.3M `V2-Diar` at **`2.18%`**.
+  - True dynamic-length `(B, T, 80)` zero-JAX ONNX (`ONNXSpeakerRunner`) matches full-sequence JAX to `cos = 1.000000` (`0.44%` FP32 / `0.46%` INT8 on `XL`), overlapping multi-window TFLite slashes TFLite EER by `2.2–2.8x` (`1.67% -> 0.59% / 0.60%` on `XL`), and bundled zero-Vox1 AS-Norm/QMF calibration improves all `11 / 11` cosine flagships out of the box.
 
 0. **Overlap-Subtracted Diarization Training (`v0.8.0`) Cuts Conversational Telephone SV EER by `4.5–5.1x` and Reaches `0.39%` VoxCeleb1-O (`1.57%` INT8 TFLite)**:
    - Evaluating all `11` `v0.7.0` 3-corpus universal flagships zero-shot on `82,000` trials extracted from **Fisher**, **CallHome**, **AMI**, and **ICSI** reveals severe narrowband (`0–4 kHz`), reverberant, and short-turn (`0.8–2.0 s`) degradation (`5.90%` Fisher WS / `7.14%` 4-corpus macro WS QMF EER on `univ_full_eres2conformer_xl`).
@@ -77,13 +82,13 @@ This report documents a **61-model two-tier empirical investigation** of **Unive
 4. **`BatchNorm` ECAPA-TDNN, Tight Multi-Seed Convergence & Strong Cross-Protocol Rank Agreement**:
    - Replacing `LayerNorm` before activation with mask-aware running-statistics `BatchNorm` after activation in `ECAPA-TDNN` (Study 6a) reduces Universal Pooled 1-utt EER from `18.32%` to **`17.62%`** (`-0.70 pp`) and Pooled 3-utt EER from `15.30%` to **`14.07%`** (`-1.23 pp`).
    - Across seeds `{0, 1, 2}` at `S_safe`, pooled 1-utt EER standard deviation is **`0.05 pp`** (`17.56 ± 0.05%` on `univ_conformer_small_ge2e`), **`0.29 pp`** (`17.64 ± 0.29%` on `univ_ecapa_tdnn_small_ge2e`), and **`0.41 pp`** (`19.81 ± 0.41%` on `ls_conformer_small_ge2e`).
-   - Across all 55 models, pooled 1-utt EER correlates strongly with the held-out VoxCeleb1-O 10-speaker subset (**Spearman rho = 0.79**; in-house VoxCeleb1 1-utt EER **rho = 0.91**).
+   - Across all 61 models, pooled 1-utt EER correlates strongly with the held-out VoxCeleb1-O 10-speaker subset (**Spearman rho = 0.84**; controlled-split VoxCeleb1 1-utt EER **rho = 0.93**).
 
 ---
 
 ## 2. Original Published Paper Reference Results vs. Open-Source Reproduction Context
 
-| Paper & Algorithm | Original Paper Training Corpus | Original Paper Reported Benchmark & Metric | FlaxSpeaker v0.7.0 Converged Open-Source Result (Public Corpora) |
+| Paper & Algorithm | Original Paper Training Corpus | Original Paper Reported Benchmark & Metric | FlaxSpeaker v0.9 Converged Open-Source Result (Public Corpora) |
 | :--- | :--- | :--- | :--- |
 | **GE2E-Softmax & GE2E-Contrast** ([Wan et al., ICASSP 2018](https://arxiv.org/abs/1710.10467)) | Voice Search corpus (`~18K` spk, `~36M` utts) | TI-SV (~6.3 enroll utts/spk, 1,000 test spk): **3.55% EER** (`3x768` LSTM + `256` proj) | [`univ_conformer_small_ge2e_contrast`](https://huggingface.co/wq2012/univ_conformer_small_ge2e_contrast): **`16.56% / 12.67%`** Pooled 1/3-Utt EER; [`univ_resnet_small_ge2e`](https://huggingface.co/wq2012/univ_resnet_small_ge2e): **`16.79% / 12.57%`**; `icassp2018_ge2e_config(pure_paper_mode=True)`: `30.52% / 29.13%` |
 | **Dr-Vectors + Extended-Set Softmax** ([Pelecanos et al., Interspeech 2021](https://arxiv.org/abs/2104.01989)) | Multi-Condition corpus (`8K+` spk) | `~4%–11%` relative EER reduction over Cosine + GE2E | [`univ_full_conformer_large_dr_vectors`](https://huggingface.co/wq2012/univ_full_conformer_large_dr_vectors): **`2.36%` VoxCeleb1-O QMF EER**, **`11.12%` CN-Celeb-E Multi-Enroll**, **`1.84% / 0.70%` LS `test-clean` 1-Utt QMF / 3-Utt**, **`5.97% / 2.97%`** Controlled Pooled 1/3-Utt; `interspeech2021_dr_vectors_config(pure_paper_mode=True)`: **`18.30% / 14.07%`** |
