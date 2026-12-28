@@ -84,7 +84,7 @@
       "num_multi_enroll_trials": 1000,
       "multi_trials_file": "data/speaker_datasets/splits/voxceleb1/multi_enroll_trials.tsv",
       "num_vox1_o_10spk_subset_trials": 2500,
-      "vox1_o_10spk_subset_trials_file": "/usr/local/google/home/quanw/Data/speaker_datasets/splits/voxceleb1/vox1_o_10spk_subset_2500.tsv"
+      "vox1_o_10spk_subset_trials_file": "./data/speaker_datasets/splits/voxceleb1/vox1_o_10spk_subset_2500.tsv"
     },
     "universal": {
       "domains": [

@@ -1,7 +1,7 @@
 {
   "timestamp_utc": "2026-11-22T11:03:57.126431+00:00",
   "flaxspeaker_version": "0.7.0",
-  "protocol": "Controlled 7-arm TPU v6p (8 devices, seed 42, 113 shards / 1,260,635 clean utterances) ablation study isolating Clean-K3 LMFT self-impostor pruning vs. uncalibrated medoid sub-center collapse, SWA + exact population BatchNorm recalibration + Cohort QMF-v2, Inter-TopK + narrowband/tilt augmentation, 2D fwSE + 3-Stage MFA (V2-Large, 36.32M), 64.38M XL capacity scaling, and frozen-trunk Hybrid Cosine + PFAS attentive scoring.",
+  "protocol": "Controlled 7-arm TPU (8 devices, seed 42, 113 shards / 1,260,635 clean utterances) ablation study isolating Clean-K3 LMFT self-impostor pruning vs. uncalibrated medoid sub-center collapse, SWA + exact population BatchNorm recalibration + Cohort QMF-v2, Inter-TopK + narrowband/tilt augmentation, 2D fwSE + 3-Stage MFA (V2-Large, 36.32M), 64.38M XL capacity scaling, and frozen-trunk Hybrid Cosine + PFAS attentive scoring.",
   "arms": {
     "ctrl_base_noprune": {
       "experiment_name": "ablation_v070_ctrl_base",
@@ -10,14 +10,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -2726,14 +2726,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -5459,14 +5459,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -8197,14 +8197,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -10935,14 +10935,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -13673,14 +13673,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -16402,14 +16402,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -17797,14 +17797,14 @@
         "tier": "tier2_full_data_flagship",
         "train_dataset": "universal_full",
         "hardware_devices": [
-          "TPU v6p (device 0)",
-          "TPU v6p (device 1)",
-          "TPU v6p (device 2)",
-          "TPU v6p (device 3)",
-          "TPU v6p (device 4)",
-          "TPU v6p (device 5)",
-          "TPU v6p (device 6)",
-          "TPU v6p (device 7)"
+          "TPU (device 0)",
+          "TPU (device 1)",
+          "TPU (device 2)",
+          "TPU (device 3)",
+          "TPU (device 4)",
+          "TPU (device 5)",
+          "TPU (device 6)",
+          "TPU (device 7)"
         ],
         "num_devices": 8,
         "dataset_stats": {
@@ -28389,14 +28389,14 @@
         "tier": "tier2_full_data_flagship",
         "train_dataset": "universal_full",
         "hardware_devices": [
-          "TPU v6p (device 0)",
-          "TPU v6p (device 1)",
-          "TPU v6p (device 2)",
-          "TPU v6p (device 3)",
-          "TPU v6p (device 4)",
-          "TPU v6p (device 5)",
-          "TPU v6p (device 6)",
-          "TPU v6p (device 7)"
+          "TPU (device 0)",
+          "TPU (device 1)",
+          "TPU (device 2)",
+          "TPU (device 3)",
+          "TPU (device 4)",
+          "TPU (device 5)",
+          "TPU (device 6)",
+          "TPU (device 7)"
         ],
         "num_devices": 8,
         "dataset_stats": {
@@ -39001,14 +39001,14 @@
         "tier": "tier2_full_data_flagship",
         "train_dataset": "universal_full",
         "hardware_devices": [
-          "TPU v6p (device 0)",
-          "TPU v6p (device 1)",
-          "TPU v6p (device 2)",
-          "TPU v6p (device 3)",
-          "TPU v6p (device 4)",
-          "TPU v6p (device 5)",
-          "TPU v6p (device 6)",
-          "TPU v6p (device 7)"
+          "TPU (device 0)",
+          "TPU (device 1)",
+          "TPU (device 2)",
+          "TPU (device 3)",
+          "TPU (device 4)",
+          "TPU (device 5)",
+          "TPU (device 6)",
+          "TPU (device 7)"
         ],
         "num_devices": 8,
         "dataset_stats": {
@@ -48573,14 +48573,14 @@
         "tier": "tier2_full_data_flagship",
         "train_dataset": "universal_full",
         "hardware_devices": [
-          "TPU v6p (device 0)",
-          "TPU v6p (device 1)",
-          "TPU v6p (device 2)",
-          "TPU v6p (device 3)",
-          "TPU v6p (device 4)",
-          "TPU v6p (device 5)",
-          "TPU v6p (device 6)",
-          "TPU v6p (device 7)"
+          "TPU (device 0)",
+          "TPU (device 1)",
+          "TPU (device 2)",
+          "TPU (device 3)",
+          "TPU (device 4)",
+          "TPU (device 5)",
+          "TPU (device 6)",
+          "TPU (device 7)"
         ],
         "num_devices": 8,
         "dataset_stats": {

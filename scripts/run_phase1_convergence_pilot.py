@@ -43,7 +43,7 @@ from flaxspeaker import neural_net  # noqa: E402
 from scripts import run_research_benchmarks as rrb  # noqa: E402
 
 
-DEFAULT_DATA_DIR = "/usr/local/google/home/quanw/Data/speaker_datasets"
+DEFAULT_DATA_DIR = "./data/speaker_datasets"
 DEFAULT_OUTPUT_JSON = os.path.join(
     os.path.dirname(__file__), "..", "pretrained_models", "phase1_convergence_pilot.json"
 )

@@ -957,7 +957,7 @@ def draw_flagship_and_ablation_chart(
         ax2.set_xticklabels([r[0] for r in b_rows], fontsize=6.8)
         ax2.set_ylabel("EER (%) [Lower is Better]", fontsize=9.0)
         ax2.set_title(
-            "(b) Clean-K3 LMFT + SWA & InterAug horizon crossover (TPU v6p)",
+            "(b) Clean-K3 LMFT + SWA & InterAug horizon crossover (TPU)",
             fontsize=9.5,
             fontweight="bold",
         )
@@ -1028,7 +1028,7 @@ def draw_flagship_and_ablation_chart(
         ax2.set_xticklabels([r[0] for r in arm_rows], fontsize=7.8)
         ax2.set_ylabel("EER (%) at Matched 27,500 Steps", fontsize=9.0)
         ax2.set_title(
-            "(b) SimAM-ERes2Conformer controlled ablation (TPU v6p, batch 512)",
+            "(b) SimAM-ERes2Conformer controlled ablation (TPU, batch 512)",
             fontsize=9.6,
             fontweight="bold",
         )

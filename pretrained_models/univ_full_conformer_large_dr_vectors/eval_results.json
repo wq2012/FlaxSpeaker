@@ -4,10 +4,10 @@
   "tier": "tier2_full_data_flagship",
   "train_dataset": "universal_full",
   "hardware_devices": [
-    "TPU v5p (device 0)",
-    "TPU v5p (device 1)",
-    "TPU v5p (device 2)",
-    "TPU v5p (device 3)"
+    "TPU (device 0)",
+    "TPU (device 1)",
+    "TPU (device 2)",
+    "TPU (device 3)"
   ],
   "num_devices": 4,
   "dataset_stats": {

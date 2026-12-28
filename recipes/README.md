@@ -13,5 +13,5 @@ TFLite export, and end-to-end speaker diarization (`flaxspeaker diarize`).
 | **`universal_7corpus`** | 7-Corpus (`22.9k–24.1k` speakers) Universal + Telephone/Meeting Flagships | [`recipes/universal_7corpus/run.sh`](universal_7corpus/run.sh) |
 
 All recipes are 100% pure open-source JAX/Flax (`jax.pmap`) and run on single
-CPU, single GPU, multi-GPU nodes, or Cloud TPU VMs without any proprietary
+CPU, single GPU, multi-GPU nodes, or TPU VMs with zero closed-source
 dependencies.

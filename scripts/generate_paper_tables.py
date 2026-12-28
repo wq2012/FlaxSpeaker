@@ -6,8 +6,8 @@ written here, so no benchmark number is typed by hand. Sources:
 
 - `pretrained_models/benchmark_results.json`           (55 converged models + 24 TFLite exports)
 - `pretrained_models/full_data_flagship_results.json`  (11 Tier-2 full-data flagships + fusions)
-- `pretrained_models/v070_ablation_results.json`       (7-arm 33k TPU v6p ablation + 4 horizon runs)
-- `pretrained_models/eres2conformer_ablation_results.json` (3-arm 27.5k TPU v6p ablation)
+- `pretrained_models/v070_ablation_results.json`       (7-arm 33k TPU ablation + 4 horizon runs)
+- `pretrained_models/eres2conformer_ablation_results.json` (3-arm 27.5k TPU ablation)
 - `pretrained_models/pfas_hparam_sweep.json`           (16-config PFAS hyperparameter sweep)
 - `pretrained_models/ablation_results.json`            (7 converged Tier-1 ablation groups)
 - `pretrained_models/vox1_o_10spk_subset_results.json` (VoxCeleb1-O 10-speaker subset, 55 models)
@@ -1355,7 +1355,7 @@ def main(paper_dir: str) -> None:
             )
         etbl = (
             "\\begin{tabular}{@{}lrccccc@{}}\n\\toprule\n"
-            "\\textbf{27,500-Step TPU v6p Arm (Batch 512)} & \\textbf{M par.} & "
+            "\\textbf{27,500-Step TPU Arm (Batch 512)} & \\textbf{M par.} & "
             "\\textbf{Vox1-O} & \\textbf{CN-E} & "
             "\\textbf{LS-clean} & \\textbf{Pooled 1/3} & \\textbf{Macro 1/3} \\\\\n"
             " & & (Raw/ASN/QMF) & (Raw/QMF/Multi) & (Raw/QMF/3u) & (Raw) & (Raw) \\\\\n\\midrule\n"

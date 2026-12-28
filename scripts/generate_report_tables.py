@@ -344,7 +344,7 @@ def render_flagship_tables(flagship: dict, pfas_sweep: dict) -> list[str]:
         ]
         out.append("<!-- BEGIN V070_ABLATION_TABLE -->")
         out.append(
-            "| Controlled `v0.7.0` Arm (`113` Shards / `1.26M` Clean Utts, TPU v6p, Batch `512`) | "
+            "| Controlled `v0.7.0` Arm (`113` Shards / `1.26M` Clean Utts, TPU, Batch `512`) | "
             "Params | Steps | VoxCeleb1-O Raw / AS-Norm / QMF EER (%) | "
             "CN-Celeb-E Single Raw / QMF / Multi-Enroll EER (%) | "
             "LibriSpeech `test-clean` 1-Utt Raw / QMF / 3-Utt EER (%) | "

@@ -2,7 +2,7 @@
   "timestamp_utc": "2026-11-20T21:38:36.923335+00:00",
   "flaxspeaker_version": "0.6.0",
   "num_steps": 27500,
-  "protocol": "Controlled 27,500-step (25,000 Stage-1 + 2,500 Stage-2 5.0s LMFT, global batch 512, seed 42) multi-domain TPU v6p ablation isolating Nesterov SGD vs. AdamW and 2-block Conformer temporal mixer vs. pure 2D SimAM-ERes2Net.",
+  "protocol": "Controlled 27,500-step (25,000 Stage-1 + 2,500 Stage-2 5.0s LMFT, global batch 512, seed 42) multi-domain TPU ablation isolating Nesterov SGD vs. AdamW and 2-block Conformer temporal mixer vs. pure 2D SimAM-ERes2Net.",
   "winner": "eres2conformer_catp_sgd",
   "arms": {
     "eres2conformer_catp_sgd": {
@@ -19,14 +19,14 @@
       "num_parameters": 31834352,
       "num_devices": 8,
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "dataset_stats": {
         "num_speakers": 12193,
@@ -2370,14 +2370,14 @@
       "num_parameters": 31834352,
       "num_devices": 8,
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "dataset_stats": {
         "num_speakers": 12193,
@@ -4701,14 +4701,14 @@
       "num_parameters": 20846816,
       "num_devices": 8,
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "dataset_stats": {
         "num_speakers": 12193,

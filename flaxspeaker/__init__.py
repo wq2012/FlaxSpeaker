@@ -54,7 +54,7 @@ from flaxspeaker import trainer
 from flaxspeaker import vad
 from flaxspeaker import waveform_aug
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 HF_DEFAULT_NAMESPACE = hf_compat.HF_DEFAULT_NAMESPACE
 HF_COLLECTION_URL = hf_compat.HF_COLLECTION_URL

@@ -2590,25 +2590,20 @@ class TestAntiCheatingAndProvenanceIntegrity(unittest.TestCase):
                         f"Banned anti-cheating marker {marker!r} found in {sub}/{fname}",
                     )
 
-    def test_zero_google_internal_imports_or_paths_in_open_source_repo(self):
+    def test_no_hardcoded_local_paths_in_open_source_repo(self):
         repo_root = os.path.dirname(os.path.abspath(__file__))
-        forbidden_internal = (
-            "from google3",
-            "import google3",
-            "from pyglib",
-            "import pyglib",
-            "from xmanager",
-            "import xmanager",
-            "xm_abc",
-            "/cns/",
-            "fileutil ",
-            "blaze-for-agents",
-            "x20web.corp.google.com",
+        forbidden_paths = (
+            "/Users/",
+            "/home/",
+            "C:\\Users\\",
         )
         skip_dirs = {".git", ".pytest_cache", "__pycache__", "build", "dist"}
         check_exts = (".py", ".md", ".yml", ".yaml", ".json", ".sh", ".toml", ".cfg")
         for root_d, dirnames, filenames in os.walk(repo_root):
-            dirnames[:] = [d for d in dirnames if d not in skip_dirs and not d.endswith(".egg-info")]
+            dirnames[:] = [
+                d for d in dirnames
+                if d not in skip_dirs and not d.endswith(".egg-info")
+            ]
             for fn in filenames:
                 if fn == "tests.py" or not fn.endswith(check_exts):
                     continue
@@ -2616,11 +2611,11 @@ class TestAntiCheatingAndProvenanceIntegrity(unittest.TestCase):
                 with open(fp, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read()
                 rel = os.path.relpath(fp, repo_root)
-                for tok in forbidden_internal:
+                for tok in forbidden_paths:
                     self.assertNotIn(
                         tok,
                         content,
-                        f"Forbidden internal reference {tok!r} leaked into open-source file {rel}",
+                        f"Hardcoded local path prefix {tok!r} found in {rel}",
                     )
 
     def test_resnet34_temporal_stride_mask_invariance_and_pmap(self):

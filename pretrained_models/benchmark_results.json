@@ -82,7 +82,7 @@
       "num_multi_enroll_trials": 1000,
       "multi_trials_file": "data/speaker_datasets/splits/voxceleb1/multi_enroll_trials.tsv",
       "num_vox1_o_10spk_subset_trials": 2500,
-      "vox1_o_10spk_subset_trials_file": "/usr/local/google/home/quanw/Data/speaker_datasets/splits/voxceleb1/vox1_o_10spk_subset_2500.tsv",
+      "vox1_o_10spk_subset_trials_file": "./data/speaker_datasets/splits/voxceleb1/vox1_o_10spk_subset_2500.tsv",
       "vox1_o_10spk_subset_note": "VoxCeleb1-O 10-speaker subset: official veri_test2.txt filtered to trials whose enrollment AND test speakers are both among the 10 held-out eval speakers, capped at 2,500 trials (~72% target). NOT comparable to published VoxCeleb1-O numbers; 30/40 official test speakers are used for training by vox_* and univ_* models."
     },
     "universal": {
@@ -35952,10 +35952,10 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v5p (device 0)",
-        "TPU v5p (device 1)",
-        "TPU v5p (device 2)",
-        "TPU v5p (device 3)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)"
       ],
       "num_devices": 4,
       "dataset_stats": {
@@ -41662,10 +41662,10 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v5p (device 0)",
-        "TPU v5p (device 1)",
-        "TPU v5p (device 2)",
-        "TPU v5p (device 3)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)"
       ],
       "num_devices": 4,
       "dataset_stats": {
@@ -47312,10 +47312,10 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v5p (device 0)",
-        "TPU v5p (device 1)",
-        "TPU v5p (device 2)",
-        "TPU v5p (device 3)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)"
       ],
       "num_devices": 4,
       "dataset_stats": {
@@ -49454,10 +49454,10 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v5p (device 0)",
-        "TPU v5p (device 1)",
-        "TPU v5p (device 2)",
-        "TPU v5p (device 3)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)"
       ],
       "num_devices": 4,
       "dataset_stats": {
@@ -51106,10 +51106,10 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v5p (device 0)",
-        "TPU v5p (device 1)",
-        "TPU v5p (device 2)",
-        "TPU v5p (device 3)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)"
       ],
       "num_devices": 4,
       "dataset_stats": {
@@ -56786,14 +56786,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -63298,14 +63298,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -65447,14 +65447,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -76122,14 +76122,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -78271,14 +78271,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -87926,14 +87926,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_full",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -90075,14 +90075,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_7corpus_diar",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -96597,14 +96597,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_7corpus_diar",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -103119,14 +103119,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_7corpus_diar",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {
@@ -106005,14 +106005,14 @@
       "tier": "tier2_full_data_flagship",
       "train_dataset": "universal_7corpus_diar",
       "hardware_devices": [
-        "TPU v6p (device 0)",
-        "TPU v6p (device 1)",
-        "TPU v6p (device 2)",
-        "TPU v6p (device 3)",
-        "TPU v6p (device 4)",
-        "TPU v6p (device 5)",
-        "TPU v6p (device 6)",
-        "TPU v6p (device 7)"
+        "TPU (device 0)",
+        "TPU (device 1)",
+        "TPU (device 2)",
+        "TPU (device 3)",
+        "TPU (device 4)",
+        "TPU (device 5)",
+        "TPU (device 6)",
+        "TPU (device 7)"
       ],
       "num_devices": 8,
       "dataset_stats": {

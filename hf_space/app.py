@@ -560,8 +560,8 @@ def build_demo() -> Any:
         gr.Markdown(
             "# FlaxSpeaker (`v0.9.0`) — Universal, Diarization & Edge Speaker Verification\n"
             "> **Disclaimer**: **This is not an officially supported Google product.** "
-            "FlaxSpeaker is a from-scratch JAX/Flax re-implementation (using only the published "
-            "papers, no proprietary code) of "
+            "FlaxSpeaker is a from-scratch JAX/Flax re-implementation (written using only the published "
+            "papers) of "
             "[GE2E (`arXiv:1710.10467`)](https://arxiv.org/abs/1710.10467), "
             "[Dr-Vectors (`arXiv:2104.01989`)](https://arxiv.org/abs/2104.01989), "
             "[ATP pooling (`arXiv:2202.12163`)](https://arxiv.org/abs/2202.12163), and "
