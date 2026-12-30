@@ -22,6 +22,7 @@
 
 This report documents a **61-model two-tier empirical investigation** of **Universal Multi-Domain, Diarization & Edge Speaker Recognition** in `FlaxSpeaker v0.9.0` across 7 neural backbones, 10 temporal pooling heads, 7 released training objectives with 4 scoring heads, 5 parameter scales (`0.63M–77.05M`), end-to-end 4-corpus NIST DER (`v090_diarization_der_results.json`), zero-JAX dynamic ONNX & multi-window TFLite (`v090_onnx_and_tflite_mw_results.json`), zero-config bundled calibration (`v090_bundled_calibration_results.json`), strict zero-Vox1 `VoxCeleb1-O / E / H` (`1,168,323` trials), and full controlled ablations (§10).
 
+- **Technical Paper (arXiv)**: [`arXiv:2612.45261`](https://arxiv.org/abs/2612.45261)
 - **Hugging Face Core Production Flagships (`6` Models)**: [`wq2012/FlaxSpeaker`](https://huggingface.co/collections/wq2012/flaxspeaker)
 - **Hugging Face Paper Ablation & Baseline Zoo (`55` Models)**: [`wq2012/FlaxSpeaker Ablation Zoo`](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo)
 - **Machine-Readable Metrics Artifact (`61` models + `34` TFLite exports)**: [`pretrained_models/benchmark_results.json`](pretrained_models/benchmark_results.json)
@@ -644,6 +645,14 @@ In addition, **17 converged cosine-scored models (`34` `.tflite` files: `11` Tie
 ## 12. Citations
 
 ```bibtex
+@article{wang2026flaxspeaker,
+  title={FlaxSpeaker: An Open-Source Speaker Verification Framework in JAX and Flax},
+  author={Wang, Quan},
+  journal={arXiv preprint arXiv:2612.45261},
+  year={2026},
+  url={https://arxiv.org/abs/2612.45261}
+}
+
 @inproceedings{wan2018generalized,
   title={Generalized End-to-End Loss for Speaker Verification},
   author={Wan, Li and Wang, Quan and Papir, Alan and Moreno, Ignacio Lopez},

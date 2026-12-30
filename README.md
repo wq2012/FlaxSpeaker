@@ -1,6 +1,6 @@
 # FlaxSpeaker
 
-[![Python application](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml/badge.svg)](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml) [![HuggingFace Flagships](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-6%20Core%20Flagships-blue)](https://huggingface.co/collections/wq2012/flaxspeaker) [![HuggingFace Ablation Zoo](https://img.shields.io/badge/%F0%9F%A4%97%20Ablation%20Zoo-55%20Paper%20Models-lightgrey)](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) [![PyPI Version](https://img.shields.io/pypi/v/flaxspeaker.svg)](https://pypi.python.org/pypi/flaxspeaker) [![Python Versions](https://img.shields.io/pypi/pyversions/flaxspeaker.svg)](https://pypi.org/project/flaxspeaker) [![Downloads](https://static.pepy.tech/badge/flaxspeaker)](https://pepy.tech/project/flaxspeaker) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Python application](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml/badge.svg)](https://github.com/wq2012/FlaxSpeaker/actions/workflows/python-app.yml) [![arXiv](https://img.shields.io/badge/arXiv-2612.45261-b31b1b.svg)](https://arxiv.org/abs/2612.45261) [![HuggingFace Flagships](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-6%20Core%20Flagships-blue)](https://huggingface.co/collections/wq2012/flaxspeaker) [![HuggingFace Ablation Zoo](https://img.shields.io/badge/%F0%9F%A4%97%20Ablation%20Zoo-55%20Paper%20Models-lightgrey)](https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo) [![PyPI Version](https://img.shields.io/pypi/v/flaxspeaker.svg)](https://pypi.python.org/pypi/flaxspeaker) [![Python Versions](https://img.shields.io/pypi/pyversions/flaxspeaker.svg)](https://pypi.org/project/flaxspeaker) [![Downloads](https://static.pepy.tech/badge/flaxspeaker)](https://pepy.tech/project/flaxspeaker) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 ## Overview
 
@@ -77,7 +77,8 @@ python hf_space/app.py
 - **[2. System Architecture](#2-system-architecture)** — Overview of the `7` backbones, `10` pooling heads, `10` losses, end-to-end diarization, dynamic ONNX, and FP32/INT8 TFLite export.
 - **[3. CLI Workflows, Recipes & Training](#3-cli-workflows-train-evaluate--export)** — `flaxspeaker` CLI, WeSpeaker-style `recipes/`, `scripts/README.md`, and unit tests.
 - **[4. Controlled 44-Model Ablation Zoo](#4-controlled-44-model-ablation-zoo)** — Multi-domain vs. single-domain findings and collapsible tables for all `44` ablation checkpoints.
-- **[5. Reproduction Scope & Paper References](#5-reproduction-scope--paper-references)** — Relationship to GE2E, Dr-Vectors, ATP, and PFAS, plus **[RESEARCH_REPORT.md](RESEARCH_REPORT.md)**.
+- **[Technical Paper (arXiv:2612.45261)](https://arxiv.org/abs/2612.45261)** — Full system description, architecture equations, 61-model benchmarks, ablations, and edge deployment study.
+- **[5. Reproduction Scope, Citation & Paper References](#5-reproduction-scope--paper-references)** — BibTeX citation (`CITATION.cff`), relationship to GE2E, Dr-Vectors, ATP, and PFAS, plus **[RESEARCH_REPORT.md](RESEARCH_REPORT.md)**.
 
 ---
 
@@ -353,7 +354,7 @@ python scripts/eval_vox1_o_subset.py --data_root ./data/speaker_datasets --model
 python scripts/fingerprint_released_checkpoints.py --data_root ./data/speaker_datasets
 python scripts/write_training_provenance.py
 python scripts/generate_report_tables.py --section all > /tmp/report_tables.md
-python scripts/generate_paper_tables.py --paper_dir ../flax_speaker_paper
+python scripts/generate_paper_tables.py --paper_dir ./paper_tables
 python scripts/generate_figures.py --benchmark-json pretrained_models/benchmark_results.json --output-dir ./figures
 ```
 
@@ -463,3 +464,17 @@ Because those original papers were trained and evaluated on large non-public cor
 | **Dr-Vectors** ([Interspeech 2021](https://arxiv.org/pdf/2104.01989)) | LSTM + `Extended-Set Softmax` + residual scorer; `~4–11%` rel. EER reduction | `univ_full_conformer_large_dr_vectors`: `2.36%` VoxCeleb1-O QMF EER (`5.97% / 2.97%` Controlled Pooled 1/3-Utt); `interspeech2021_dr_vectors_config(pure_paper_mode=True)` |
 | **ATP** ([Odyssey 2022](https://arxiv.org/pdf/2202.12163)) | Conformer + sigmoid Attentive Temporal Pooling (`mean + std`) | Extended to multi-head subspace `ATP` and utterance-conditioned `Context-ATP` (`catp`, **`0.39%`** VoxCeleb1-O QMF / `0.47%` raw on `univ_full_eres2conformer_xl_diar_adapt` and **`0.40%`** QMF / `0.44%` raw on `univ_full_eres2conformer_xl`); `odyssey2022_conformer_atp_config(pure_paper_mode=True)` |
 | **PFAS** ([Odyssey 2022](https://arxiv.org/pdf/2203.05642)) | Conformer + parameter-free `(K, V)` cross-attention; `~8–14%` rel. EER reduction | Extended to `Hybrid-PFAS` (`univ_full_eres2conformer_v2_pfas`: **`5.82%`** CN-Celeb-E Multi-Enroll / **`6.25%`** Single QMF; `univ_full_eres2conformer_xl_diar_pfas`: **`3.93%`** 4-Corpus Diarization WS / `0.48%` VoxCeleb1-O QMF / `6.00%` CN-Celeb-E Multi-Enroll); `odyssey2022_pfas_config(pure_paper_mode=True)` |
+
+### Citation
+
+If you use FlaxSpeaker or its pretrained models in your work, please cite our technical paper ([arXiv:2612.45261](https://arxiv.org/abs/2612.45261), also available via GitHub's "Cite this repository" button using [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@article{wang2026flaxspeaker,
+  title={FlaxSpeaker: An Open-Source Speaker Verification Framework in JAX and Flax},
+  author={Wang, Quan},
+  journal={arXiv preprint arXiv:2612.45261},
+  year={2026},
+  url={https://arxiv.org/abs/2612.45261}
+}
+```

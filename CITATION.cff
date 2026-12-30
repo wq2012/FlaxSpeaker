@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use FlaxSpeaker or its pretrained checkpoints in your research, please cite the following paper."
+title: "FlaxSpeaker: An Open-Source Speaker Verification Framework in JAX and Flax"
+version: "0.9.2"
+date-released: "2026-12-28"
+license: Apache-2.0
+repository-code: "https://github.com/wq2012/FlaxSpeaker"
+url: "https://arxiv.org/abs/2612.45261"
+authors:
+  - family-names: Wang
+    given-names: Quan
+    email: quanw@google.com
+keywords:
+  - speaker verification
+  - speaker recognition
+  - speaker diarization
+  - JAX
+  - Flax
+  - Conformer
+  - ERes2Conformer
+  - ONNX
+  - TFLite
+preferred-citation:
+  type: article
+  title: "FlaxSpeaker: An Open-Source Speaker Verification Framework in JAX and Flax"
+  authors:
+    - family-names: Wang
+      given-names: Quan
+      email: quanw@google.com
+  year: 2026
+  month: 12
+  journal: "arXiv preprint arXiv:2612.45261"
+  url: "https://arxiv.org/abs/2612.45261"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.45261"
+      description: "arXiv e-print"

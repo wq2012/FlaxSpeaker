@@ -1237,6 +1237,17 @@ def build_model_card(
         "## Citation",
         "",
         "```bibtex",
+        "@article{wang2026flaxspeaker,",
+        (
+            "  title={FlaxSpeaker: An Open-Source Speaker Verification Framework "
+            "in JAX and Flax},"
+        ),
+        "  author={Wang, Quan},",
+        "  journal={arXiv preprint arXiv:2612.45261},",
+        "  year={2026},",
+        "  url={https://arxiv.org/abs/2612.45261}",
+        "}",
+        "",
         "@inproceedings{wan2018generalized,",
         "  title={Generalized End-to-End Loss for Speaker Verification},",
         "  author={Wan, Li and Wang, Quan and Papir, Alan and Moreno, Ignacio Lopez},",

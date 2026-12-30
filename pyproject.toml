@@ -47,6 +47,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/wq2012/FlaxSpeaker"
 Repository = "https://github.com/wq2012/FlaxSpeaker"
+Paper = "https://arxiv.org/abs/2612.45261"
 "Hugging Face Models Collection" = "https://huggingface.co/collections/wq2012/flaxspeaker"
 "Hugging Face Ablation Zoo" = "https://huggingface.co/collections/wq2012/flaxspeaker-ablation-zoo"
 "Bug Tracker" = "https://github.com/wq2012/FlaxSpeaker/issues"

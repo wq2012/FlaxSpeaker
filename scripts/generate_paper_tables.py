@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate every number and table of the FlaxSpeaker v0.9 paper from JSON archives.
 
-Truth-in-reporting: the paper (`~/Code/github/flax_speaker_paper`) `\\input`s the files
+Truth-in-reporting: the companion LaTeX paper `\\input`s the files
 written here, so no benchmark number is typed by hand. Sources:
 
 - `pretrained_models/benchmark_results.json`           (61 converged models + 34 TFLite exports)
@@ -19,7 +19,7 @@ written here, so no benchmark number is typed by hand. Sources:
 - `pretrained_models/phase1_convergence_pilot.json`    (5,000-step Phase-1 convergence pilot)
 - `pretrained_models/step0_fingerprints.json`          (step-0 loss fingerprints, 61 checkpoints)
 
-Usage: python scripts/generate_paper_tables.py --paper_dir ~/Code/github/flax_speaker_paper
+Usage: python scripts/generate_paper_tables.py --paper_dir ./paper_tables
 """
 
 import argparse
@@ -2167,6 +2167,6 @@ def main(paper_dir: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--paper_dir", default=os.path.expanduser("~/Code/github/flax_speaker_paper"))
+    parser.add_argument("--paper_dir", default="./paper_tables")
     args = parser.parse_args()
     main(args.paper_dir)
